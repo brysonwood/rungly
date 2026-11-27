@@ -15,6 +15,7 @@ const demoUsernames = ["brysonwood", "marcus.logix", "servo_sarah", "plc_newbie"
 export function LoginForm() {
   const router = useRouter();
   const signIn = useAccountStore((state) => state.signIn);
+  const accounts = useAccountStore((state) => state.accounts);
   const [identity, setIdentity] = useState("");
   const [error, setError] = useState("");
 
@@ -28,6 +29,16 @@ export function LoginForm() {
     const normalized = identity.trim().toLowerCase();
     if (!normalized) {
       setError("Enter your username or email.");
+      return;
+    }
+    const saved = Object.values(accounts).find(
+      (account) =>
+        account.username.toLowerCase() === normalized ||
+        account.email.toLowerCase() === normalized ||
+        account.name.toLowerCase() === normalized,
+    );
+    if (saved) {
+      continueAs(saved.username);
       return;
     }
     const seed = users.find(

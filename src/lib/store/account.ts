@@ -94,6 +94,11 @@ export const useAccountStore = create<AccountState>()(
       currentUsername: "brysonwood",
       signIn: (username) => {
         const normalized = username.toLowerCase();
+        const existing = get().accounts[normalized];
+        if (existing) {
+          set({ currentUsername: normalized });
+          return;
+        }
         const seed = getUserByUsername(normalized);
         if (!seed) return;
         set((state) => ({
