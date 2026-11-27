@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   RotateCcw,
-  Search,
   Settings,
   User,
   X,
@@ -34,6 +33,7 @@ const navItems = [
   { href: "/challenges", label: "Challenges" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/automation", label: "Automation" },
+  { href: "/mes", label: "MES" },
   { href: "/discuss", label: "Discuss" },
 ];
 
@@ -96,15 +96,6 @@ export function Navbar() {
 
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
-            <button
-              onClick={() => window.dispatchEvent(new Event("rungly:command"))}
-              className="hidden h-8 items-center gap-2 rounded-lg border border-line bg-surface/80 px-2.5 text-[11px] text-faint transition hover:border-lineStrong hover:text-muted xl:flex"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span>Search</span>
-              <span className="rounded border border-line px-1 font-mono text-[9px]">⌘K</span>
-            </button>
-
             <Link
               href="/challenges/daily-scan-relay"
               className="hidden h-8 items-center gap-1.5 rounded-lg border border-amber/20 bg-amber/[0.06] px-2.5 text-[11px] font-medium text-amber transition hover:bg-amber/10 sm:flex"
@@ -200,12 +191,6 @@ export function Navbar() {
 
       {mobileOpen ? (
         <div className="fixed inset-x-0 top-14 z-40 border-b border-line bg-bg/98 p-4 backdrop-blur-xl lg:hidden">
-          <button
-            onClick={() => window.dispatchEvent(new Event("rungly:command"))}
-            className="mb-3 flex h-10 w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs text-faint"
-          >
-            <Search className="h-4 w-4" /> Search Rungly <span className="ml-auto font-mono">⌘K</span>
-          </button>
           <div className="grid grid-cols-2 gap-1.5">
             {navItems.map((item) => (
               <Link

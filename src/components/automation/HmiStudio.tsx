@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   BarChart3,
+  CheckCircle2,
   CircleGauge,
+  Code2,
+  Eye,
   Gauge,
   Monitor,
   MousePointer2,
+  Play,
   Plus,
   RotateCcw,
   Save,
@@ -15,12 +19,20 @@ import {
   Square,
   Trash2,
   TrendingUp,
+  XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 type WidgetKind = "tank" | "gauge" | "numeric" | "button" | "alarm" | "trend";
+type ScriptEvent = "OnPress" | "OnOpen" | "OnAlarm";
+type EngineeringTab = "script" | "vision";
+
+interface VisionIssue {
+  severity: "pass" | "warn" | "fail";
+  message: string;
+}
 
 interface HmiWidget {
   id: string;
@@ -32,6 +44,8 @@ interface HmiWidget {
   w: number;
   h: number;
   color: string;
+  event?: ScriptEvent;
+  script?: string;
 }
 
 const TAG_OPTIONS = [
@@ -54,11 +68,23 @@ const PALETTE: { kind: WidgetKind; label: string; icon: React.ComponentType<{ cl
 ];
 
 const DEFAULT_WIDGETS: HmiWidget[] = [
-  { id: "w1", kind: "tank", label: "Buffer tank", tag: "Tank_Level", x: 56, y: 78, w: 190, h: 250, color: "#2f6f7e" },
-  { id: "w2", kind: "gauge", label: "Discharge pressure", tag: "Pressure", x: 292, y: 78, w: 180, h: 130, color: "#8f73c9" },
+  { id: "w1", kind: "tank", label: "Buffer tank", tag: "Tank_Level", x: 56, y: 78, w: 190, h: 250, color: "#6577B3", event: "OnPress", script: 'SetTag("Fill_Valve", TRUE);\nLog("Fill command sent from tank faceplate");' },
+  { id: "w2", kind: "gauge", label: "Discharge pressure", tag: "Pressure", x: 292, y: 78, w: 180, h: 130, color: "#8A72C0" },
   { id: "w3", kind: "numeric", label: "Temperature", tag: "Temperature", x: 510, y: 78, w: 170, h: 90, color: "#1c1b18" },
-  { id: "w4", kind: "alarm", label: "Line alarm", tag: "Alarm_Stack", x: 56, y: 356, w: 620, h: 64, color: "#b33838" },
-  { id: "w5", kind: "trend", label: "Level trend", tag: "Tank_Level", x: 292, y: 236, w: 388, h: 94, color: "#6b5b95" },
+  {
+    id: "w4",
+    kind: "alarm",
+    label: "Line alarm",
+    tag: "Alarm_Stack",
+    x: 56,
+    y: 356,
+    w: 620,
+    h: 64,
+    color: "#B45F78",
+    event: "OnAlarm",
+    script: 'Log("Alarm banner evaluated");\nShowScreen("Alarm detail");',
+  },
+  { id: "w5", kind: "trend", label: "Level trend", tag: "Tank_Level", x: 292, y: 236, w: 388, h: 94, color: "#7C60B2" },
 ];
 
 function clamp(value: number, min: number, max: number) {
@@ -70,6 +96,9 @@ export function HmiStudio() {
   const [widgets, setWidgets] = useState<HmiWidget[]>(DEFAULT_WIDGETS);
   const [selectedId, setSelectedId] = useState("w1");
   const [preview, setPreview] = useState(false);
+  const [engineeringTab, setEngineeringTab] = useState<EngineeringTab>("script");
+  const [scriptLogs, setScriptLogs] = useState<string[]>([]);
+  const [visionIssues, setVisionIssues] = useState<VisionIssue[] | null>(null);
   const dragRef = useRef<{ id: string; startX: number; startY: number; x: number; y: number } | null>(null);
   const [live, setLive] = useState<Record<string, number>>({
     Tank_Level: 48,
@@ -129,7 +158,14 @@ export function HmiStudio() {
       y: 80 + (widgets.length % 3) * 28,
       w: kind === "alarm" ? 420 : kind === "trend" ? 300 : 160,
       h: kind === "alarm" ? 64 : kind === "trend" ? 100 : 120,
-      color: kind === "alarm" ? "#b33838" : kind === "gauge" ? "#8f73c9" : "#2f6f7e",
+      color: kind === "alarm" ? "#B45F78" : kind === "gauge" ? "#8A72C0" : "#6577B3",
+      event: kind === "button" ? "OnPress" : kind === "alarm" ? "OnAlarm" : undefined,
+      script:
+        kind === "button"
+          ? 'SetTag("Conveyor_Motor", TRUE);\nLog("Start command sent");'
+          : kind === "alarm"
+            ? 'Log("Alarm condition evaluated");\nShowScreen("Alarm detail");'
+            : undefined,
     };
     setWidgets((current) => [...current, next]);
     setSelectedId(id);
@@ -156,6 +192,101 @@ export function HmiStudio() {
     dragRef.current = null;
   };
 
+  const scriptSource = selected?.script ?? "";
+
+  const updateScript = (source: string) => {
+    if (selected) update(selected.id, { script: source });
+  };
+
+  const runScript = () => {
+    if (!selected) {
+      toast({ title: "Select a widget first", description: "Choose a control to run its event script.", tone: "error" });
+      return;
+    }
+    const next = { ...live };
+    const logs: string[] = [`[${new Date().toLocaleTimeString()}] ${selected.event ?? "OnPress"} · ${selected.label}`];
+    const lines = scriptSource.split(/\r?\n/);
+    let hasError = false;
+    lines.forEach((raw, index) => {
+      const line = raw.split("//")[0].trim().replace(/;$/, "");
+      if (!line) return;
+      const setTag = line.match(/^SetTag\("([^"]+)",\s*(TRUE|FALSE|-?\d+(?:\.\d+)?)\)$/i);
+      if (setTag) {
+        const tag = setTag[1];
+        if (!(tag in next)) {
+          logs.push(`line ${index + 1}: unknown tag "${tag}"`);
+          hasError = true;
+          return;
+        }
+        const rawValue = setTag[2].toUpperCase();
+        next[tag] = rawValue === "TRUE" ? 1 : rawValue === "FALSE" ? 0 : Number(setTag[2]);
+        logs.push(`line ${index + 1}: ${tag} := ${rawValue}`);
+        return;
+      }
+      const log = line.match(/^Log\("(.*)"\)$/i);
+      if (log) {
+        logs.push(`line ${index + 1}: ${log[1]}`);
+        return;
+      }
+      const screen = line.match(/^ShowScreen\("([^"]+)"\)$/i);
+      if (screen) {
+        logs.push(`line ${index + 1}: navigate → ${screen[1]}`);
+        return;
+      }
+      logs.push(`line ${index + 1}: unsupported statement`);
+      hasError = true;
+    });
+    setLive(next);
+    setScriptLogs(logs);
+    toast({
+      title: hasError ? "Script ran with errors" : "Script executed",
+      description: hasError ? "See the script console for line details." : "Tags and navigation actions were applied to the preview.",
+      tone: hasError ? "error" : "success",
+    });
+  };
+
+  const runVision = () => {
+    const issues: VisionIssue[] = [];
+    if (widgets.length === 0) {
+      issues.push({ severity: "fail", message: "No widgets on the screen." });
+    }
+    if (!widgets.some((widget) => widget.kind === "alarm")) {
+      issues.push({ severity: "fail", message: "No alarm banner. Operators need a visible abnormal-condition cue." });
+    }
+    if (!widgets.some((widget) => widget.kind === "button")) {
+      issues.push({ severity: "warn", message: "No operator action control. Add a button for a deliberate command." });
+    }
+    if (!widgets.some((widget) => ["tank", "gauge", "numeric", "trend"].includes(widget.kind))) {
+      issues.push({ severity: "warn", message: "No process value or trend. Add at least one signal readout." });
+    }
+    for (const widget of widgets) {
+      if (!widget.tag) issues.push({ severity: "fail", message: `${widget.label} has no tag binding.` });
+      if (widget.x < 0 || widget.y < 0 || widget.x + widget.w > 900 || widget.y + widget.h > 540) {
+        issues.push({ severity: "fail", message: `${widget.label} is outside the 900 × 540 screen.` });
+      }
+      if (widget.w < 60 || widget.h < 40) {
+        issues.push({ severity: "warn", message: `${widget.label} may be too small to read at a distance.` });
+      }
+    }
+    for (let i = 0; i < widgets.length; i += 1) {
+      for (let j = i + 1; j < widgets.length; j += 1) {
+        const a = widgets[i];
+        const b = widgets[j];
+        if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) {
+          issues.push({ severity: "warn", message: `${a.label} overlaps ${b.label}.` });
+        }
+      }
+    }
+    if (new Set(widgets.map((widget) => widget.label)).size !== widgets.length) {
+      issues.push({ severity: "warn", message: "Duplicate widget labels make the screen harder to scan." });
+    }
+    if (issues.length === 0) {
+      issues.push({ severity: "pass", message: "All screen checks passed. Bindings, hierarchy, and operator actions are present." });
+    }
+    setVisionIssues(issues);
+    setEngineeringTab("vision");
+  };
+
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -167,7 +298,7 @@ export function HmiStudio() {
             the screen exactly as it will run on the panel.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setPreview((value) => !value)}>
             <Monitor className="h-3.5 w-3.5" /> {preview ? "Exit preview" : "Preview"}
           </Button>
@@ -181,6 +312,9 @@ export function HmiStudio() {
             }}
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset
+          </Button>
+          <Button variant="outline" size="sm" onClick={runVision}>
+            <Eye className="h-3.5 w-3.5" /> Vision test
           </Button>
           <Button
             variant="primary"
@@ -345,6 +479,115 @@ export function HmiStudio() {
         </div>
       </div>
 
+      <div className="mt-3 rounded-xl border border-line bg-panel">
+        <div className="flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5">
+          <button
+            onClick={() => setEngineeringTab("script")}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[10px] font-medium",
+              engineeringTab === "script" ? "bg-surface text-ink" : "text-faint hover:text-ink",
+            )}
+          >
+            <Code2 className="h-3.5 w-3.5" /> HMI scripting
+          </button>
+          <button
+            onClick={() => setEngineeringTab("vision")}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[10px] font-medium",
+              engineeringTab === "vision" ? "bg-surface text-ink" : "text-faint hover:text-ink",
+            )}
+          >
+            <Eye className="h-3.5 w-3.5" /> Vision QA
+          </button>
+          <span className="ml-auto hidden font-mono text-[8px] text-faint sm:block">
+            operator-screen engineering
+          </span>
+        </div>
+
+        {engineeringTab === "script" ? (
+          <div className="grid gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div>
+              {selected ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] text-muted">Event on {selected.label}</span>
+                    <select
+                      value={selected.event ?? "OnPress"}
+                      onChange={(event) => update(selected.id, { event: event.target.value as ScriptEvent })}
+                      className="h-7 rounded border border-line bg-surface px-2 font-mono text-[9px] text-ink outline-none focus:border-accent/60"
+                    >
+                      <option value="OnPress">OnPress</option>
+                      <option value="OnOpen">OnOpen</option>
+                      <option value="OnAlarm">OnAlarm</option>
+                    </select>
+                    <Button size="sm" variant="outline" onClick={runScript}>
+                      <Play className="h-3 w-3" /> Run script
+                    </Button>
+                  </div>
+                  <textarea
+                    value={scriptSource}
+                    onChange={(event) => updateScript(event.target.value)}
+                    rows={7}
+                    spellCheck={false}
+                    placeholder={'SetTag("Fill_Valve", TRUE);\nLog("Fill command sent");'}
+                    className="mt-2 w-full resize-y rounded-lg border border-line bg-surface p-3 font-mono text-[10px] leading-relaxed text-ink outline-none focus:border-accent/60"
+                  />
+                  <p className="mt-1 font-mono text-[8px] text-faint">
+                    supported · SetTag("Tag", TRUE) · Log("message") · ShowScreen("Screen")
+                  </p>
+                </>
+              ) : (
+                <p className="py-8 text-center text-[11px] text-faint">Select a widget to attach an event script.</p>
+              )}
+            </div>
+            <div className="rounded-lg border border-line bg-surface p-2">
+              <p className="font-mono text-[8px] uppercase tracking-wider text-faint">Script console</p>
+              <div className="mt-1.5 max-h-36 overflow-y-auto font-mono text-[8.5px] leading-relaxed text-muted scrollbar-thin">
+                {scriptLogs.length ? scriptLogs.map((line, index) => <p key={index}>{line}</p>) : <p className="text-faint">Run a script to see tag writes and navigation actions.</p>}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {engineeringTab === "vision" ? (
+          <div className="p-3">
+            {visionIssues ? (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold text-ink">Vision QA</p>
+                    <p className="mt-0.5 text-[10px] text-faint">Layout, bindings, hierarchy, and operator-action checks.</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-semibold text-ink">{Math.max(0, 100 - visionIssues.filter((issue) => issue.severity === "fail").length * 20 - visionIssues.filter((issue) => issue.severity === "warn").length * 6)}</p>
+                    <p className="font-mono text-[8px] text-faint">screen score</p>
+                  </div>
+                </div>
+                <div className="mt-3 space-y-1.5">
+                  {visionIssues.map((issue, index) => (
+                    <div key={index} className="flex items-start gap-2 rounded-lg border border-line bg-surface px-2.5 py-2">
+                      {issue.severity === "pass" ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" /> : issue.severity === "warn" ? <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose" />}
+                      <span className="text-[10px] text-muted">{issue.message}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center py-6 text-center">
+                <Eye className="h-6 w-6 text-faint" />
+                <p className="mt-2 text-[11px] font-medium text-ink">Run a screen vision test</p>
+                <p className="mt-1 max-w-md text-[10px] leading-relaxed text-faint">
+                  The QA pass checks off-screen widgets, overlaps, unbound tags, alarm visibility, process values, and operator actions.
+                </p>
+                <Button variant="primary" size="sm" className="mt-3" onClick={runVision}>
+                  <Eye className="h-3.5 w-3.5" /> Run vision test
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : null}
+      </div>
+
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-[10px] text-muted">
         <span className="inline-flex items-center gap-2">
           <BarChart3 className="h-3.5 w-3.5 text-accent" />
@@ -366,7 +609,7 @@ function HmiWidgetView({ widget, live }: { widget: HmiWidget; live: Record<strin
       <div className="flex h-full flex-col">
         <p className="text-[9px] font-medium text-ink">{widget.label}</p>
         <div className="relative mt-1 flex-1 overflow-hidden rounded border border-line bg-surface">
-          <div className="absolute inset-x-0 bottom-0 bg-[#78b7c4]" style={{ height: `${percent}%` }} />
+          <div className="absolute inset-x-0 bottom-0 bg-[#8FA7E8]" style={{ height: `${percent}%` }} />
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-ink">{value.toFixed(0)}%</span>
           </div>

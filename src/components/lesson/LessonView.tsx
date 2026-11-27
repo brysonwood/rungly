@@ -86,7 +86,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article className="min-w-0">
             <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-elevated/70 via-panel to-panel p-6 sm:p-8">
-              <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+              <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/5" />
               <div className="relative">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="emerald">{lesson.level}</Badge>

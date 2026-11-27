@@ -90,7 +90,7 @@ export function Leaderboard() {
       <div className="mt-8 grid gap-3 lg:grid-cols-3">
         {topThree.map((user, index) => {
           const userTier = tierForRating(user.rating);
-          const medal = index === 0 ? "text-amber" : index === 1 ? "text-slate-300" : "text-orange-400";
+          const medal = index === 0 ? "text-[#D4A7B5]" : index === 1 ? "text-[#C0B6CE]" : "text-[#B8A1E3]";
           return (
             <Link
               key={user.username}
@@ -104,7 +104,7 @@ export function Leaderboard() {
                     : "border-line lg:order-3",
               )}
             >
-              <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-amber/5 blur-3xl" />
+              <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-amber/5" />
               <div className="flex items-start justify-between">
                 <span className={cn("inline-flex items-center gap-1.5 font-mono text-[9px]", medal)}>
                   {index === 0 ? <Crown className="h-4 w-4" /> : <Medal className="h-4 w-4" />}

@@ -30,12 +30,12 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const gradientChoices = [
-  "from-orange-400 to-rose-500",
-  "from-emerald-400 to-teal-600",
-  "from-sky-400 to-indigo-600",
-  "from-amber-400 to-orange-600",
-  "from-violet-400 to-purple-600",
-  "from-cyan-400 to-blue-600",
+  "from-violet-300 to-purple-500",
+  "from-indigo-300 to-violet-600",
+  "from-fuchsia-300 to-purple-500",
+  "from-rose-300 to-fuchsia-500",
+  "from-purple-300 to-indigo-500",
+  "from-blue-300 to-indigo-500",
 ];
 
 export function AccountSettings() {

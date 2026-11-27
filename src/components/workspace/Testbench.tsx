@@ -112,7 +112,7 @@ function VerdictBanner({
               style={{
                 left: `${(index * 4.7) % 100}%`,
                 animationDelay: `${(index % 7) * 0.09}s`,
-                background: ["#34D399", "#22D3EE", "#F5B544", "#A78BFA"][index % 4],
+                background: ["#B8A1E3", "#8FA7E8", "#D4A7B5", "#7C60B2"][index % 4],
               }}
             />
           ))}

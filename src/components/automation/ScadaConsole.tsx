@@ -9,9 +9,13 @@ import {
   Bell,
   CheckCircle2,
   Clock3,
+  Code2,
+  Database,
   Gauge,
+  LayoutDashboard,
   LineChart,
   Monitor,
+  Network,
   Radio,
   RefreshCw,
   Server,
@@ -25,8 +29,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { PlantVisualizer } from "@/components/workspace/PlantVisualizer";
+import { PythonWorkbench } from "./PythonWorkbench";
+import { SqlWorkbench } from "./SqlWorkbench";
+import { SCADA_TABLES } from "@/lib/automation/sql";
 
-type Tab = "overview" | "alarms" | "trends" | "tags";
+type Tab = "overview" | "alarms" | "trends" | "tags" | "scripting" | "database" | "ux" | "network";
 
 interface Alarm {
   id: string;
@@ -64,6 +71,9 @@ export function ScadaConsole() {
   });
   const [alarms, setAlarms] = useState<Alarm[]>(INITIAL_ALARMS);
   const [samples, setSamples] = useState<number[]>([48, 50, 49, 53, 55, 54, 52, 51, 52, 54, 55, 54]);
+  const [contrastA, setContrastA] = useState("#7C60B2");
+  const [contrastB, setContrastB] = useState("#FFFFFF");
+  const [networkLog, setNetworkLog] = useState<string[]>([]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -161,7 +171,11 @@ export function ScadaConsole() {
           ["overview", "Overview", Activity],
           ["alarms", `Alarms (${activeAlarms.length})`, Siren],
           ["trends", "Trends", LineChart],
-          ["tags", "Tag browser", Radio],
+          ["tags", "Tags", Radio],
+          ["scripting", "Python", Code2],
+          ["database", "SQL", Database],
+          ["ux", "UI/UX", LayoutDashboard],
+          ["network", "Network", Network],
         ] as const).map(([id, label, Icon]) => (
           <button
             key={id}
@@ -372,6 +386,186 @@ export function ScadaConsole() {
         </div>
       ) : null}
 
+      {tab === "scripting" ? (
+        <div className="mt-3">
+          <PythonWorkbench
+            title="SCADA Python scripting"
+            tags={{ ...values }}
+            onTagsChange={(next) => {
+              setValues((current) => {
+                const merged = { ...current };
+                for (const [tag, value] of Object.entries(next)) {
+                  if (typeof value === "number") merged[tag] = value;
+                  else if (typeof value === "boolean") merged[tag] = value ? 1 : 0;
+                }
+                return merged;
+              });
+            }}
+            initialCode={`level = tag("Tank_Level")
+if level < 40:
+    set_tag("Fill_Valve", True)
+    log(f"Fill opened at {level:.1f}%")
+else:
+    set_tag("Fill_Valve", False)
+    log(f"Level {level:.1f}% is inside the deadband")
+
+if level > 78:
+    set_tag("Drain_Pump", True)
+else:
+    set_tag("Drain_Pump", False)`}
+          />
+        </div>
+      ) : null}
+
+      {tab === "database" ? (
+        <div className="mt-3">
+          <SqlWorkbench
+            tables={SCADA_TABLES}
+            title="SCADA historian & alarm SQL"
+            description="Query tags, alarms, and events using the same schema the screens consume."
+            initialQuery="SELECT time, tag, message, severity FROM alarms WHERE acknowledged = false ORDER BY time DESC"
+            samples={[
+              { label: "Active alarms", query: "SELECT time, tag, message, severity FROM alarms WHERE acknowledged = false ORDER BY time DESC" },
+              { label: "Tag inventory", query: "SELECT tag, path, type, value, quality FROM tags ORDER BY tag ASC" },
+              { label: "Recent events", query: "SELECT time, type, message FROM events ORDER BY time DESC LIMIT 3" },
+            ]}
+          />
+        </div>
+      ) : null}
+
+      {tab === "ux" ? (
+        <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
+          <div className="rounded-xl border border-line bg-panel p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-ink">Operator UI review</p>
+                <p className="mt-0.5 text-[10px] text-faint">Check the screen decisions before the abnormal event.</p>
+              </div>
+              <Link href="/hmi" className="text-[10px] text-accent-bright hover:underline">Open HMI designer</Link>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {[
+                { title: "Hierarchy", text: "Overview → area → detail → diagnostics. One clear mental model." },
+                { title: "Signal color", text: "Neutral for normal; strong color only for abnormal state and operator action." },
+                { title: "Alarm response", text: "Every alarm has a cause, consequence, and expected response." },
+                { title: "Glanceability", text: "The first screen answers what is running, what is stopped, and what needs attention." },
+              ].map((item) => (
+                <div key={item.title} className="rounded-lg border border-line bg-surface p-3">
+                  <p className="text-[10px] font-semibold text-ink">{item.title}</p>
+                  <p className="mt-1 text-[9.5px] leading-relaxed text-muted">{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-panel p-4">
+            <p className="text-sm font-semibold text-ink">Contrast check</p>
+            <p className="mt-0.5 text-[10px] text-faint">Test text against a panel background.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="text-[9px] text-faint">Text</span>
+                <input type="color" value={contrastA} onChange={(event) => setContrastA(event.target.value)} className="mt-1 h-9 w-full rounded border border-line bg-surface p-1" />
+              </label>
+              <label className="block">
+                <span className="text-[9px] text-faint">Background</span>
+                <input type="color" value={contrastB} onChange={(event) => setContrastB(event.target.value)} className="mt-1 h-9 w-full rounded border border-line bg-surface p-1" />
+              </label>
+            </div>
+            <div className="mt-3 rounded-lg border border-line bg-surface p-4 text-center">
+              <p className="text-2xl font-semibold" style={{ color: contrastA, backgroundColor: contrastB }}>Normal alarm state</p>
+              <p className="mt-2 font-mono text-[9px] text-faint">{contrastRatio(contrastA, contrastB).toFixed(2)}:1 contrast</p>
+              <Badge tone={contrastRatio(contrastA, contrastB) >= 4.5 ? "emerald" : "amber"}>
+                {contrastRatio(contrastA, contrastB) >= 4.5 ? "AA normal text" : "review contrast"}
+              </Badge>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "network" ? (
+        <div className="mt-3 space-y-3">
+          <div className="rounded-xl border border-line bg-panel p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-ink">Network topology</p>
+                <p className="mt-0.5 text-[10px] text-faint">Zones, conduits, and the data path from controller to enterprise.</p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setNetworkLog([
+                    "PLC cell → line switch · 10.10.10.10 · EtherNet/IP · 2 ms · OK",
+                    "Line switch → SCADA · 10.10.20.10 · OPC UA · 6 ms · OK",
+                    "SCADA → DMZ historian · 10.10.30.10 · SQL/TLS · 11 ms · OK",
+                    "DMZ → ERP · 10.20.0.20 · REST/HTTPS · 34 ms · OK",
+                  ])
+                }
+              >
+                <Network className="h-3.5 w-3.5" /> Test route
+              </Button>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-5">
+              {[
+                { name: "PLC / I/O", ip: "10.10.10.10", zone: "Control", icon: Server },
+                { name: "Line HMI", ip: "10.10.20.20", zone: "Operations", icon: Monitor },
+                { name: "SCADA", ip: "10.10.20.10", zone: "Operations", icon: Activity },
+                { name: "DMZ historian", ip: "10.10.30.10", zone: "DMZ", icon: Database },
+                { name: "ERP", ip: "10.20.0.20", zone: "Enterprise", icon: Network },
+              ].map((node) => (
+                <div key={node.name} className="rounded-lg border border-line bg-surface p-2.5 text-center">
+                  <node.icon className="mx-auto h-4 w-4 text-accent" />
+                  <p className="mt-1.5 text-[9px] font-semibold text-ink">{node.name}</p>
+                  <p className="font-mono text-[8px] text-faint">{node.ip}</p>
+                  <p className="mt-0.5 font-mono text-[7.5px] text-muted">{node.zone}</p>
+                </div>
+              ))}
+            </div>
+            {networkLog.length ? (
+              <div className="mt-3 rounded-lg border border-line bg-surface p-2 font-mono text-[8.5px] leading-relaxed text-muted">
+                {networkLog.map((line) => <p key={line}>{line}</p>)}
+              </div>
+            ) : null}
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="rounded-xl border border-line bg-panel p-4">
+              <p className="text-sm font-semibold text-ink">Protocol map</p>
+              <div className="mt-2 space-y-1.5">
+                {[
+                  ["PLC ↔ HMI", "EtherNet/IP / CIP", "real-time control"],
+                  ["SCADA ↔ MES", "OPC UA / REST", "structured operations"],
+                  ["Site ↔ cloud", "MQTT / HTTPS", "telemetry and analytics"],
+                  ["ERP ↔ MES", "REST / SQL", "work orders and inventory"],
+                ].map(([link, protocol, purpose]) => (
+                  <div key={link} className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border border-line bg-surface px-2.5 py-2">
+                    <div>
+                      <p className="text-[9.5px] text-ink">{link}</p>
+                      <p className="font-mono text-[8px] text-faint">{purpose}</p>
+                    </div>
+                    <span className="self-center rounded bg-panel px-1.5 py-0.5 font-mono text-[8px] text-accent-bright">{protocol}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-line bg-panel p-4">
+              <p className="text-sm font-semibold text-ink">Network checklist</p>
+              <div className="mt-2 space-y-1.5">
+                {[
+                  "Control, operations, and enterprise traffic are segmented.",
+                  "Remote vendor access is brokered, named, and time-limited.",
+                  "Managed switches and port mirrors are available for diagnosis.",
+                  "Every firewall conduit has a purpose, owner, and review date.",
+                  "A link loss is visible on the HMI as stale/uncertain data.",
+                ].map((item) => (
+                  <p key={item} className="flex items-start gap-2 text-[9.5px] leading-relaxed text-muted">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" /> {item}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-[10px] text-muted">
         <span className="inline-flex items-center gap-2">
           <Server className="h-3.5 w-3.5 text-accent" />
@@ -413,4 +607,20 @@ function MiniTrend({
       </svg>
     </div>
   );
+}
+
+function luminance(hex: string): number {
+  const value = hex.replace("#", "");
+  const channels = value.length === 3 ? value.split("").map((char) => char + char) : value.match(/.{2}/g) ?? ["00", "00", "00"];
+  const [r, g, b] = channels.map((channel) => {
+    const normalized = parseInt(channel, 16) / 255;
+    return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const a = luminance(foreground);
+  const b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }

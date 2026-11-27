@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BarChart3,
   Binary,
+  Blocks,
   BookOpen,
   Braces,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   Clock3,
   Code2,
   Cpu,
+  Factory,
   Flame,
   Gauge,
   GraduationCap,
@@ -41,7 +43,7 @@ import { LiveLadderDemo } from "@/components/home/LiveLadderDemo";
 import { problems } from "@/lib/data/problems";
 import { lessons, tracks, getLessonsForTrack } from "@/lib/data/lessons";
 import { scenarios } from "@/lib/data/scenarios";
-import { dailyChallenge, activeWeekly } from "@/lib/data/challenges";
+import { dailyChallenge, activeWeekly, challenges } from "@/lib/data/challenges";
 import { companies, getRankedUsers, globalStats, tierForRating, users } from "@/lib/data/users";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -99,7 +101,7 @@ export default function HomePage() {
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-[10px] text-faint sm:px-6">
             <span className="font-medium uppercase tracking-[0.16em]">Supported in the workspace</span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {["Allen-Bradley Logix", "AutomationDirect", "HMI design", "SCADA", "Ladder + ST"].map((item) => (
+              {["Allen-Bradley Logix", "AutomationDirect", "HMI design", "SCADA", "MES", "Python + SQL", "Ladder + ST", "FBD · SFC · IL"].map((item) => (
                 <span key={item} className="font-mono uppercase tracking-[0.12em] text-muted">
                   {item}
                 </span>
@@ -112,14 +114,14 @@ export default function HomePage() {
       <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { label: "Live problems", value: problems.length, hint: "and growing weekly", icon: BoxesIcon },
-            { label: "Learning tracks", value: tracks.length, hint: `${lessons.length} deep-dive lessons`, icon: BookOpen },
+            { label: "Live problems", value: problems.length, hint: "Ladder · ST · FBD · SFC · IL", icon: BoxesIcon },
+            { label: "Learning tracks", value: tracks.length, hint: `${lessons.length} lessons · ${lessons.reduce((sum, lesson) => sum + lesson.minutes, 0)} min`, icon: BookOpen },
             { label: "Scenario labs", value: scenarios.length, hint: "guided plant sims", icon: Radar },
-            { label: "Community engineers", value: formatNumber(globalStats.engineers), hint: "74 countries", icon: Trophy },
+            { label: "Challenges", value: challenges.length, hint: `${challenges.filter((challenge) => challenge.kind === "weekly").length} weekly · 1 daily`, icon: Trophy },
           ].map((stat) => (
             <div
               key={stat.label}
-              className="group relative overflow-hidden rounded-xl border border-line bg-panel/60 p-4 transition hover:border-lineStrong"
+              className="group relative overflow-hidden rounded-xl border border-line bg-panel p-4 transition hover:border-lineStrong"
             >
               <div className="flex items-center justify-between">
                 <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-faint">{stat.label}</p>
@@ -253,24 +255,24 @@ export default function HomePage() {
               <div className="flex-1">
                 <div className="relative h-32 overflow-hidden rounded-xl border border-line bg-[#080c14]">
                   <svg viewBox="0 0 320 128" className="h-full w-full">
-                    <rect x="30" y="76" width="260" height="7" rx="3" fill="#1B2636" />
+                    <rect x="30" y="76" width="260" height="7" rx="3" fill="#2A2238" />
                     <rect x="36" y="83" width="248" height="10" rx="5" fill="#0F1824" stroke="#26364A" />
                     {[52, 96, 140, 184, 228, 272].map((x) => (
                       <circle key={x} cx={x} cy="102" r="5" fill="#0B111A" stroke="#29394D" />
                     ))}
                     {[60, 150, 240].map((x, index) => (
                       <g key={x}>
-                        <rect x={x} y="55" width="30" height="21" rx="2" fill="#6B5130" stroke="#94713F" />
-                        <path d={`M${x} 63h30`} stroke="#9E7A45" />
+                        <rect x={x} y="55" width="30" height="21" rx="2" fill="#664C98" stroke="#8A72C0" />
+                        <path d={`M${x} 63h30`} stroke="#B8A1E3" />
                         {index === 1 ? (
-                          <circle cx="165" cy="65" r="18" fill="#FB7185" opacity="0.08" />
+                          <circle cx="165" cy="65" r="18" fill="rgb(var(--rose))" opacity="0.08" />
                         ) : null}
                       </g>
                     ))}
-                    <line x1="165" y1="24" x2="165" y2="96" stroke="#34D399" strokeDasharray="3 4" />
-                    <circle cx="165" cy="24" r="3" fill="#34D399" />
-                    <rect x="20" y="14" width="46" height="18" rx="4" fill="#0E3B33" stroke="#10B981" />
-                    <text x="43" y="26" textAnchor="middle" fontSize="7" fill="#34D399" fontFamily="monospace">
+                    <line x1="165" y1="24" x2="165" y2="96" stroke="rgb(var(--accent))" strokeDasharray="3 4" />
+                    <circle cx="165" cy="24" r="3" fill="rgb(var(--accent))" />
+                    <rect x="20" y="14" width="46" height="18" rx="4" fill="rgb(var(--accent-soft))" stroke="rgb(var(--accent))" />
+                    <text x="43" y="26" textAnchor="middle" fontSize="7" fill="rgb(var(--accent-bright))" fontFamily="monospace">
                       RUN
                     </text>
                   </svg>
@@ -296,7 +298,7 @@ export default function HomePage() {
                 <div key={tier} className="flex items-center gap-2">
                   <span
                     className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: ["#F5B544", "#A78BFA", "#22D3EE"][index] }}
+                    style={{ background: ["#B8A1E3", "#C49AD8", "#8FA7E8"][index] }}
                   />
                   <span className="text-[9px] text-muted">{tier}</span>
                   <span className="ml-auto font-mono text-[8px] text-faint">
@@ -350,11 +352,13 @@ export default function HomePage() {
             Explore the automation stack <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="mt-5 grid gap-3 lg:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {[
             { title: "HMI designer", href: "/hmi", icon: Gauge, text: "Drag controls onto a panel-sized canvas, bind them to live tags, and preview the operator screen." },
-            { title: "SCADA console", href: "/scada", icon: Radio, text: "Process mimic, alarms, trends, and tag diagnostics in one operations view." },
+            { title: "SCADA console", href: "/scada", icon: Radio, text: "Process mimic, alarms, trends, Python, SQL, networking, and tag diagnostics." },
             { title: "Hardware view", href: "/problems/tank-level-hysteresis", icon: Cpu, text: "Controller, I/O modules, field devices, and the exact scan where your logic diverges." },
+            { title: "PLC languages", href: "/languages", icon: Blocks, text: "Program FBD, SFC, and Instruction List in the same scan engine as Ladder and ST." },
+            { title: "MES workbench", href: "/mes", icon: Factory, text: "Work orders, REST APIs, C#/.NET, SQL, and ERP integration in one operations layer." },
           ].map((item) => (
             <Link key={item.title} href={item.href} className="group rounded-xl border border-line bg-panel p-5 transition hover:border-lineStrong">
               <div className="flex items-center justify-between">
@@ -704,7 +708,7 @@ export default function HomePage() {
               have seen in Studio 5000 without a logic analyzer.”
             </blockquote>
             <div className="mt-4 flex items-center gap-2.5">
-              <Avatar name="Priya Raman" gradient="from-emerald-400 to-teal-600" size="sm" />
+              <Avatar name="Priya Raman" gradient="from-violet-300 to-fuchsia-500" size="sm" />
               <div>
                 <p className="text-[10px] text-ink">Priya Raman</p>
                 <p className="font-mono text-[8px] text-faint">Controls Engineer · Meridian Foods</p>

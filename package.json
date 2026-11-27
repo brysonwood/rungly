@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "verify": "tsx scripts/verify-problems.ts"
+    "verify": "tsx scripts/verify-problems.ts && tsx scripts/verify-languages.ts && tsx scripts/verify-automation.ts",
+    "verify:languages": "tsx scripts/verify-languages.ts",
+    "verify:automation": "tsx scripts/verify-automation.ts"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

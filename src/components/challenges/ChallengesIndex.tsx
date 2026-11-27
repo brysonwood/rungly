@@ -50,6 +50,9 @@ export function ChallengesIndex() {
             Daily scans, rated weekly contests, and a Glicko-2 rating that reflects real controls
             problem-solving. No trivia. Just logic under time pressure.
           </p>
+          <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
+            {challenges.length} events · {problems.length} problems · {challenges.filter((challenge) => challenge.kind === "weekly").length} weekly contests · {challenges.filter((challenge) => challenge.kind === "daily").length} daily scan
+          </p>
         </div>
         <div className="flex items-center gap-4 rounded-xl border border-line bg-panel/60 px-4 py-3">
           <div className="flex items-center gap-2">
@@ -69,7 +72,7 @@ export function ChallengesIndex() {
 
       <div className="mt-7 grid gap-3 lg:grid-cols-[1.2fr_.8fr]">
         <div className="relative overflow-hidden rounded-2xl border border-amber/25 bg-gradient-to-br from-amber/[0.1] via-panel to-panel p-6">
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber/10 blur-3xl" />
+          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber/5" />
           <div className="relative flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -171,7 +174,7 @@ export function ChallengesIndex() {
           href={`/challenges/${activeWeekly.slug}`}
           className="group relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.08] via-panel to-panel p-6 transition hover:border-accent/40"
         >
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/10 blur-3xl" />
+          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/5" />
           <div className="relative flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">

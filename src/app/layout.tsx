@@ -3,7 +3,6 @@ import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { CommandPalette } from "@/components/site/CommandPalette";
 import { ToastProvider } from "@/components/ui/toast";
 import { StoreHydrator } from "@/components/site/StoreHydrator";
 
@@ -81,7 +80,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ToastProvider>
           <StoreHydrator />
           <Navbar />
-          <CommandPalette />
           <main>{children}</main>
           <Footer />
         </ToastProvider>

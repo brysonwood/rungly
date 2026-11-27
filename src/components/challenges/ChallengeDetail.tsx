@@ -65,7 +65,7 @@ export function ChallengeDetail({ challenge }: { challenge: Challenge }) {
       </Link>
 
       <div className="mt-4 relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-elevated/70 via-panel to-panel p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/5" />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">

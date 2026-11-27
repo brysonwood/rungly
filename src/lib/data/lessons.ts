@@ -536,6 +536,726 @@ The **Tank Level Hysteresis** and **4–20 mA Scaling** problems are direct exer
     relatedProblems: ["tank-level-hysteresis", "4-20ma-scaling", "batch-mixer-state-machine"],
     next: "timers-without-tears",
   },
+  {
+    slug: "iec-languages",
+    title: "Ladder, FBD, SFC, ST & IL",
+    subtitle: "The IEC 61131-3 languages and when each one earns its place.",
+    track: "PLC Languages",
+    level: "Foundation",
+    minutes: 15,
+    summary:
+      "Understand the five IEC PLC languages, how they compile to the same scan engine, and how to choose a language based on the problem instead of habit.",
+    tags: ["FBD", "SFC", "Instruction List", "Structured Text"],
+    sections: [
+      {
+        id: "same-engine",
+        title: "One controller, five views",
+        body: `A PLC does not care which editor you used. Ladder, Function Block Diagram, Sequential Function Chart, Structured Text, and Instruction List all become executable logic in the same scan. The choice is about **readability and maintainability**, not raw capability.
+
+- **Ladder (LD)** — best for interlocks, motor starters, field wiring, and maintenance techs.
+- **Function Block Diagram (FBD)** — best for signal flow, analog handling, and reusable blocks.
+- **Sequential Function Chart (SFC)** — best for step/transition sequences with clear states.
+- **Structured Text (ST)** — best for math, loops, recipes, and data handling.
+- **Instruction List (IL)** — compact low-level mnemonic code; useful for legacy programs and precise accumulator logic.
+
+## The field reality
+
+Most plants mix languages. A packaging line may use Ladder for safety and motors, FBD for analog scaling, SFC for the recipe sequence, and ST for calculations. The skill is reading the whole program, not defending one editor.`,
+      },
+      {
+        id: "fbd",
+        title: "Function Block Diagram",
+        body: `FBD draws logic as a signal-flow diagram. Blocks have inputs on the left and outputs on the right. Wires connect tags and block outputs.
+
+\`\`\`text
+Raw_Input ──[ SCP ]── Scaled_Value
+Enable ─────[ AND ]── Fill_Valve
+Level < 30 ─┘
+\`\`\`
+
+FBD is excellent for analog chains because the data path is obvious. It becomes hard to read when the same output is driven from several places or when the diagram becomes a spider web.
+
+## Execution order
+
+Blocks execute in a deterministic order. Do not assume a block on the right executes before a block below it. Use explicit intermediate tags when the order matters.`,
+      },
+      {
+        id: "sfc",
+        title: "Sequential Function Chart",
+        body: `SFC models a process as **steps** connected by **transitions**. A step is active or inactive. A transition is a condition that moves execution to the next step.
+
+\`\`\`text
+[ Idle ] -- Start --> [ Fill ] -- Level >= 80 --> [ Mix ] -- 5 min --> [ Drain ]
+\`\`\`
+
+SFC is the clearest language for batch sequences and state machines. The danger is putting too much logic inside a single step. Keep actions small and make transitions explicit. Always define what happens on abort, reset, and power-up.`,
+      },
+      {
+        id: "il",
+        title: "Instruction List",
+        body: `Instruction List is the assembly language of PLCs. It uses a accumulator and mnemonics:
+
+\`\`\`text
+LD   Start_PB
+OR   Motor_Run
+ANDN Stop_PB
+ST   Motor_Run
+\`\`\`
+
+IL is compact and deterministic, but it is harder to review than Ladder or ST. Modern projects should prefer a higher-level language unless you are maintaining legacy code or need precise accumulator behavior.
+
+## The common rule
+
+Every language still obeys the same constraints: scan order, one output write per scan, retentive state, and deterministic timing. Learn the engine once; the editors become notation.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "Which language is usually clearest for a step-by-step batch sequence?",
+        options: ["Instruction List", "Sequential Function Chart", "Ladder with no comments", "A single Structured Text file with no states"],
+        answer: 1,
+        explanation:
+          "SFC makes steps and transitions explicit, which is exactly what a batch sequence needs.",
+      },
+      {
+        question: "What is the main advantage of FBD for analog signals?",
+        options: [
+          "It runs faster than every other language",
+          "The signal path from raw input to scaled output is visually obvious",
+          "It cannot create scan-order bugs",
+          "It removes the need for tag names",
+        ],
+        answer: 1,
+        explanation:
+          "FBD is a data-flow diagram, so analog scaling and block wiring are easier to inspect.",
+      },
+    ],
+    relatedProblems: ["4-20ma-scaling", "batch-mixer-state-machine", "traffic-light-sequencer"],
+  },
+  {
+    slug: "hmi-design-that-works",
+    title: "HMI Design That Works at 2 A.M.",
+    subtitle: "Hierarchy, color, alarms, and the operator's actual job.",
+    track: "HMI & SCADA",
+    level: "Foundation",
+    minutes: 15,
+    summary:
+      "Design operator screens around decisions and actions, not around the P&ID. Build hierarchy, use color with restraint, and make abnormal situations obvious.",
+    tags: ["HMI", "UX", "Alarms", "Situational awareness"],
+    sections: [
+      {
+        id: "operator-job",
+        title: "Design for the operator's job",
+        body: `An HMI is not a live P&ID and it is not a tag dump. The operator needs to answer three questions quickly:
+
+1. What is the process doing?
+2. What is abnormal?
+3. What should I do next?
+
+Start with the tasks: start a batch, recover a jam, acknowledge an alarm, switch a recipe, put the line in a safe state. Every screen should support one of those tasks. If a widget does not help an operator decide or act, it is decoration.
+
+## Hierarchy
+
+Use a small number of levels:
+
+- **Overview** — plant or line status at a glance
+- **Area** — one process cell or machine
+- **Detail** — a loop, drive, or device
+- **Diagnostics** — engineering and maintenance data
+
+Navigation should be predictable. An operator should never wonder whether Back means "previous screen" or "abort the batch."`,
+      },
+      {
+        id: "color",
+        title: "Color is a signal, not a theme",
+        body: `Reserve strong color for state and alarms. If every button, border, and title is colorful, nothing stands out.
+
+- **Gray/neutral** — normal, available, informational
+- **Green** — running or healthy, only if green is not also used for decoration
+- **Amber** — warning, attention, abnormal but not immediately dangerous
+- **Red** — critical alarm or stopped/faulted equipment
+- **Blue** — selected, navigation, or a deliberate operator action
+
+## Contrast and vision
+
+Test the screen at a distance, in glare, and on the actual panel. Do not rely on color alone. Pair color with text, shape, or position. A red dot is not an alarm message. A status word plus a shape is.
+
+## The squint test
+
+Step back and squint. Can you still tell what is running, what is stopped, and what needs attention? If not, the hierarchy is not strong enough.`,
+      },
+      {
+        id: "alarms",
+        title: "Alarms that do not become wallpaper",
+        body: `An alarm should describe an abnormal condition that requires an operator response. A tag crossing a threshold is not automatically an alarm.
+
+Use ISA 18.2-style discipline:
+
+- Rationalize every alarm: cause, consequence, response, time to respond.
+- Prioritize by consequence and urgency, not by how annoying the tag is.
+- Avoid duplicate alarms for the same physical condition.
+- Provide a clear acknowledged/unacknowledged state.
+- Design for flood conditions: group, sort, and suppress downstream noise.
+
+## The test
+
+When the line trips at 2 a.m., the first screen should tell the operator what happened, where it happened, and what to check first. That is the product.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What is the primary purpose of an HMI screen?",
+        options: ["Display every PLC tag", "Replace the P&ID", "Help the operator decide and act", "Look visually impressive"],
+        answer: 2,
+        explanation: "HMI design starts with operator tasks and decisions, not with the tag database.",
+      },
+      {
+        question: "Why should color not be the only indicator of an alarm?",
+        options: [
+          "Color costs more engineering time",
+          "Operators may be color-blind or working in glare, and color alone can be missed",
+          "Alarms are always red",
+          "PLC tags cannot have colors",
+        ],
+        answer: 1,
+        explanation: "Use text, shape, and position alongside color so the state is unmistakable.",
+      },
+    ],
+    relatedProblems: ["conveyor-jam-recovery", "tank-level-hysteresis"],
+  },
+  {
+    slug: "alarm-management",
+    title: "Alarm Management & Operator Response",
+    subtitle: "Rationalize, prioritize, and survive an alarm flood.",
+    track: "HMI & SCADA",
+    level: "Intermediate",
+    minutes: 14,
+    summary:
+      "Turn raw threshold events into a usable alarm system with cause, consequence, response, priority, and flood handling.",
+    tags: ["Alarms", "ISA 18.2", "Operations"],
+    sections: [
+      {
+        id: "rationalize",
+        title: "Rationalize before you configure",
+        body: `For every proposed alarm, write down:
+
+- **Cause** — what physically happened
+- **Consequence** — what happens if no one responds
+- **Response** — what the operator should do
+- **Time to respond** — how long they have
+
+If you cannot fill in the response, it is an event or a diagnostic, not an alarm. If you cannot explain the consequence, the priority is guesswork.
+
+## Priority is not severity alone
+
+A high-pressure trip may be critical because it can damage equipment. A nuisance high-temperature warning may be low priority because it self-corrects. Priority combines consequence, urgency, and the operator's ability to act.`,
+      },
+      {
+        id: "flood",
+        title: "Alarm flood and shelving",
+        body: `When a compressor trips, fifty downstream alarms can appear in seconds. The operator cannot act on all of them. Good systems suppress consequential alarms and point to the root cause.
+
+Techniques:
+
+- First-out and cause-and-effect grouping
+- Alarm shelving with an expiry and audit trail
+- Deadband and on-delay to prevent chattering
+- Suppression when equipment is intentionally stopped
+- Separate diagnostics from operator alarms
+
+## Measure the system
+
+Track alarms per hour, standing alarms, stale alarms, and the top ten most frequent alarms. A healthy system is quiet when the plant is healthy.`,
+      },
+      {
+        id: "response",
+        title: "Design the response",
+        body: `The alarm list should lead to an action. Link the alarm to the relevant screen, procedure, or device. The operator should not have to search through a tag browser while the line is down.
+
+## Test the abnormal path
+
+Run alarm drills. Force a sensor, trip a drive, disconnect a network cable, and watch how the screens behave. The abnormal path is the product. The normal path is easy.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "Which item makes a threshold event a legitimate alarm?",
+        options: ["It appears in the PLC tag database", "It has a defined operator response", "It is easy to configure", "It uses a red color"],
+        answer: 1,
+        explanation: "An alarm requires an abnormal condition and a meaningful operator response.",
+      },
+      {
+        question: "What is a useful first step during an alarm flood?",
+        options: ["Show every alarm at once", "Suppress consequential alarms and identify the root cause", "Disable all alarms", "Increase the scan rate"],
+        answer: 1,
+        explanation: "Grouping and suppression help operators find the initiating cause instead of chasing downstream noise.",
+      },
+    ],
+    relatedProblems: ["sensor-disagreement-trip", "conveyor-jam-recovery"],
+  },
+  {
+    slug: "scada-architecture",
+    title: "SCADA Architecture & Tag Strategy",
+    subtitle: "Tags, historians, redundancy, and the data path from plant to screen.",
+    track: "HMI & SCADA",
+    level: "Intermediate",
+    minutes: 18,
+    summary:
+      "Understand SCADA servers, tag providers, historians, alarm services, redundancy, and how a clean tag model keeps an operations system maintainable.",
+    tags: ["SCADA", "Historian", "Tag design", "Redundancy"],
+    sections: [
+      {
+        id: "components",
+        title: "The SCADA stack",
+        body: `A SCADA system is more than a mimic. Typical components:
+
+- **Communications drivers** — talk to PLCs, RTUs, and gateways
+- **Tag database** — defines names, types, scaling, and deadbands
+- **Alarm engine** — evaluates conditions and tracks acknowledgement
+- **Historian** — stores time-series data for trends and reports
+- **HMI clients** — render screens and accept operator actions
+- **Security and audit** — identity, roles, and change history
+
+The tag database is the contract between the plant and every screen, report, and integration. Treat it like an API.`,
+      },
+      {
+        id: "tags",
+        title: "Tag naming and modeling",
+        body: `Use hierarchical, intention-revealing names:
+
+\`\`\`text
+Plant/Area/Equipment/Measurement
+Plant/Utilities/Boiler1/SteamPressure
+Line2/Filler/Motor/Speed
+\`\`\`
+
+Avoid duplicate tags that represent the same physical value. Avoid scaling in the HMI if the PLC can publish engineering units. Define quality, timestamp, and deadband behavior up front.
+
+## Historian choices
+
+Not every tag needs to be historized. Record the values operators trend, the values engineers troubleshoot with, and the values reports require. Store raw values only as long as you need them; aggregate older data.`,
+      },
+      {
+        id: "redundancy",
+        title: "Redundancy and failure modes",
+        body: `Redundancy is not a checkbox. Decide what happens when:
+
+- the PLC link drops
+- the SCADA server fails
+- the historian disk fills
+- the network partitions
+- the operator loses the HMI client
+
+Good SCADA design degrades gracefully. The PLC should keep running safely without the HMI. The HMI should show stale/uncertain data honestly instead of pretending everything is fine.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What is the tag database in a SCADA system?",
+        options: ["A list of screens", "The contract between plant data and screens, alarms, trends, and integrations", "A backup of the PLC program", "A network switch configuration"],
+        answer: 1,
+        explanation: "The tag model defines the names, types, quality, and meaning of every signal consumed by SCADA.",
+      },
+      {
+        question: "What should the HMI show when a PLC link is lost?",
+        options: ["The last value as if it were live", "An honest stale/uncertain state with timestamp", "A random value", "Nothing at all"],
+        answer: 1,
+        explanation: "Operators need to know data quality and freshness so they can make safe decisions.",
+      },
+    ],
+    relatedProblems: ["tank-level-hysteresis", "sensor-disagreement-trip"],
+  },
+  {
+    slug: "industrial-protocols",
+    title: "Industrial Protocols & Network Design",
+    subtitle: "EtherNet/IP, Modbus TCP, OPC UA, MQTT, and where each belongs.",
+    track: "Industrial Networking",
+    level: "Intermediate",
+    minutes: 16,
+    summary:
+      "Compare the protocols used between PLCs, HMIs, SCADA, MES, and enterprise systems, and design a network that is segmented, observable, and maintainable.",
+    tags: ["EtherNet/IP", "Modbus TCP", "OPC UA", "MQTT", "Networking"],
+    sections: [
+      {
+        id: "protocols",
+        title: "Protocols by job",
+        body: `- **EtherNet/IP** — CIP-based industrial Ethernet, common for Logix and many drives.
+- **Modbus TCP** — simple request/response, ubiquitous in meters, drives, and legacy devices.
+- **OPC UA** — structured, secure, discoverable, and good for SCADA/MES integration.
+- **MQTT** — publish/subscribe, useful for telemetry and constrained or distributed sites.
+- **REST/JSON** — common between MES, ERP, and web applications.
+
+The right protocol depends on the data, the timing, the devices, and the security boundary. Do not use a cloud telemetry protocol as a safety interlock.`,
+      },
+      {
+        id: "design",
+        title: "Network design",
+        body: `Segment by function and trust:
+
+- Control network for PLC-to-I/O and PLC-to-drive traffic
+- Operations network for HMIs and SCADA
+- DMZ for data exchange with IT
+- Enterprise network for ERP and business systems
+
+Use managed switches, VLANs, firewalls, and documented conduit rules. Avoid daisy-chaining an entire line through one unmanaged switch. Label ports. Record IP addresses. Monitor link state.`,
+      },
+      {
+        id: "troubleshoot",
+        title: "Troubleshooting without guessing",
+        body: `A network problem is a physical problem until proven otherwise. Check power, cabling, link lights, port errors, duplex, and IP configuration before rewriting the PLC.
+
+Keep a baseline: who talks to whom, on which protocol, at what rate, and what happens when a link drops. A packet capture or a managed-switch port mirror is often more useful than another hour of ladder review.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "Which protocol is most commonly used for modern structured SCADA/MES data exchange?",
+        options: ["Modbus RTU", "OPC UA", "DH+", "A proprietary serial cable"],
+        answer: 1,
+        explanation: "OPC UA provides structured data, discovery, and security suitable for higher-level integration.",
+      },
+      {
+        question: "Why segment the control network from the enterprise network?",
+        options: ["To make cables shorter", "To limit blast radius and control data flow through a DMZ", "Because PLCs cannot use Ethernet", "To prevent all remote access permanently"],
+        answer: 1,
+        explanation: "Segmentation and a DMZ reduce exposure and make data exchange intentional and auditable.",
+      },
+    ],
+    relatedProblems: ["sensor-disagreement-trip", "4-20ma-scaling"],
+  },
+  {
+    slug: "mes-erp-integration",
+    title: "MES, SQL, REST & ERP Integration",
+    subtitle: "From work order to production record with a clean data contract.",
+    track: "MES & Integration",
+    level: "Intermediate",
+    minutes: 17,
+    summary:
+      "Learn what an MES does, how SQL and REST APIs move production data, and how to integrate with an ERP without turning the plant into a brittle spreadsheet.",
+    tags: ["MES", "SQL", "REST", "ERP", ".NET"],
+    sections: [
+      {
+        id: "mes",
+        title: "What MES owns",
+        body: `A Manufacturing Execution System sits between the plant and the business. It typically owns:
+
+- work orders and production scheduling
+- material and recipe verification
+- equipment state and OEE
+- genealogy and traceability
+- quality holds and nonconformance
+- operator instructions and labor
+
+The MES is not a PLC and should not close a safety loop. It coordinates production; the controller owns deterministic machine behavior.`,
+      },
+      {
+        id: "interfaces",
+        title: "SQL and REST as contracts",
+        body: `Use a stable data model and explicit interfaces:
+
+\`\`\`sql
+SELECT work_order, item, quantity_good, quantity_scrap
+FROM production_runs
+WHERE line_id = 'LINE-02' AND shift = 'NIGHT';
+\`\`\`
+
+\`\`\`http
+GET /api/workorders?line=LINE-02&status=released
+POST /api/production/confirm
+\`\`\`
+
+A good integration defines identifiers, timestamps, units, error handling, and idempotency. A bad integration assumes the network is always up and every message arrives exactly once.`,
+      },
+      {
+        id: "erp",
+        title: "ERP integration without fragility",
+        body: `ERP systems such as SAP, NetSuite, or Microsoft Dynamics usually care about orders, inventory, purchasing, and finance. The plant cares about runs, scrap, downtime, and quality.
+
+Map the vocabulary explicitly. Decide which system is the source of truth for each field. Queue messages. Retry with backoff. Record failures. Never let an ERP outage stop a machine from safely finishing a batch.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What should own deterministic machine safety behavior?",
+        options: ["The ERP", "The MES", "The PLC or safety controller", "The SQL database"],
+        answer: 2,
+        explanation: "Safety and deterministic control stay in the controller; MES/ERP coordinate production data.",
+      },
+      {
+        question: "Why should integration messages be idempotent?",
+        options: ["To make them shorter", "So retries do not duplicate production records", "So the ERP can ignore them", "So they do not need timestamps"],
+        answer: 1,
+        explanation: "Networks fail and messages retry; idempotency prevents duplicate transactions.",
+      },
+    ],
+    relatedProblems: ["batch-mixer-state-machine", "conveyor-jam-recovery"],
+  },
+  {
+    slug: "ot-security-foundations",
+    title: "OT Cybersecurity Foundations",
+    subtitle: "Availability first, then integrity, then confidentiality.",
+    track: "OT Cybersecurity",
+    level: "Foundation",
+    minutes: 18,
+    summary:
+      "Understand why OT security is different from IT, how the Purdue model frames the plant, and where identity, segmentation, and asset inventory fit.",
+    tags: ["OT security", "Purdue model", "Zones", "Conduits"],
+    sections: [
+      {
+        id: "it-vs-ot",
+        title: "IT and OT are not the same risk problem",
+        body: `IT security often prioritizes confidentiality, then integrity, then availability. OT usually inverts that: **availability and safety come first**. A patched server is useful; a stopped production line can be dangerous and expensive.
+
+OT constraints:
+
+- long-lived equipment and unsupported operating systems
+- deterministic, real-time traffic
+- physical consequences
+- remote vendors and maintenance contractors
+- safety systems that must remain independent
+
+Security controls must not break the process. But "we cannot patch" is not a security strategy.`,
+      },
+      {
+        id: "purdue",
+        title: "The Purdue model and zones",
+        body: `The Purdue reference model is a useful map:
+
+- Level 0 — physical process
+- Level 1 — controllers, I/O, safety
+- Level 2 — HMIs, engineering workstations
+- Level 3 — site operations, historians, MES
+- Level 3.5 — DMZ
+- Level 4–5 — enterprise and cloud
+
+Group assets into **zones** by trust and function. Connect zones through **conduits** with explicit rules. A flat network where the ERP server can reach a PLC is not a zone model; it is a blast radius.`,
+      },
+      {
+        id: "inventory",
+        title: "You cannot protect what you cannot see",
+        body: `Maintain an asset inventory: make, model, firmware, IP address, owner, protocols, patch level, and criticality. Include HMIs, switches, historians, engineering laptops, and remote access gateways. Unknown assets are the real starting point of most incidents.
+
+## Identity and least privilege
+
+Use named accounts, role-based access, MFA where possible, and time-limited vendor access. Never share a single "admin" password across the plant.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What is usually the highest priority in OT security?",
+        options: ["Confidentiality", "Availability and safety", "Marketing data", "Password complexity only"],
+        answer: 1,
+        explanation: "OT security protects physical processes where downtime and unsafe behavior can have real-world consequences.",
+      },
+      {
+        question: "What is a conduit in a zone model?",
+        options: ["A physical cable tray", "A controlled communication path between zones", "A PLC programming language", "A backup server"],
+        answer: 1,
+        explanation: "Conduits define and restrict the traffic allowed between zones.",
+      },
+    ],
+    relatedProblems: ["sensor-disagreement-trip", "conveyor-jam-recovery"],
+  },
+  {
+    slug: "ot-segmentation-remote-access",
+    title: "Segmentation, Firewalls & Secure Remote Access",
+    subtitle: "Keep the plant reachable without flattening the network.",
+    track: "OT Cybersecurity",
+    level: "Intermediate",
+    minutes: 20,
+    summary:
+      "Design zones and conduits, place a DMZ correctly, and give vendors temporary access that is auditable and revocable.",
+    tags: ["Firewalls", "DMZ", "VPN", "Remote access"],
+    sections: [
+      {
+        id: "segmentation",
+        title: "Segmentation that operators can live with",
+        body: `Segment by function and trust, not by convenience. A typical pattern:
+
+\`\`\`text
+PLC / safety cell  ──  cell switch  ──  line firewall
+HMI / engineering  ──  operations VLAN
+Historian / MES    ──  site DMZ
+ERP / cloud        ──  enterprise firewall
+\`\`\`
+
+Rules should be explicit and documented: source, destination, protocol, port, purpose, owner, review date. Default deny between zones. Allow only the flows the process needs.`,
+      },
+      {
+        id: "remote",
+        title: "Remote access without a permanent hole",
+        body: `Remote vendor access is one of the most common attack paths. Use a broker or jump host in the DMZ, not a direct VPN into the control network.
+
+Requirements:
+
+- named accounts and MFA
+- time-limited sessions
+- approval workflow
+- session recording and logs
+- least privilege and protocol restrictions
+- automatic expiry
+- emergency disable
+
+## Test the path
+
+Bring in a contractor and review the logs together. If you cannot explain every session and every command, the access path is not controlled.`,
+      },
+      {
+        id: "monitoring",
+        title: "Monitor the conduit",
+        body: `Firewalls are not enough. Monitor east-west traffic, new endpoints, unusual protocols, and changes to PLC logic. A baseline of normal traffic is one of the highest-value OT security assets.
+
+Alert on:
+
+- a new device talking to a PLC
+- engineering software connecting outside a maintenance window
+- a PLC program download
+- a firewall rule change
+- repeated failed logins
+- a vendor session outside its approved window`,
+      },
+    ],
+    quiz: [
+      {
+        question: "Where should vendor remote access terminate?",
+        options: ["Directly on the PLC network", "A controlled jump host or broker in the DMZ", "The ERP database", "The safety controller"],
+        answer: 1,
+        explanation: "A DMZ broker provides a controlled, auditable path without exposing the control network directly.",
+      },
+      {
+        question: "What should be documented for every firewall rule?",
+        options: ["Only the port", "Source, destination, protocol, purpose, owner, and review date", "The switch color", "The PLC scan time"],
+        answer: 1,
+        explanation: "A rule without a purpose and owner becomes permanent technical debt and an unnecessary exposure.",
+      },
+    ],
+    relatedProblems: ["sensor-disagreement-trip", "4-20ma-scaling"],
+  },
+  {
+    slug: "plc-hardening-backups",
+    title: "PLC Hardening, Backups & Change Control",
+    subtitle: "Protect the controller, the program, and the ability to recover.",
+    track: "OT Cybersecurity",
+    level: "Intermediate",
+    minutes: 16,
+    summary:
+      "Reduce the PLC attack surface, protect engineering access, verify backups, and make program changes auditable.",
+    tags: ["PLC hardening", "Backups", "Change control"],
+    sections: [
+      {
+        id: "attack-surface",
+        title: "Know the attack surface",
+        body: `A modern controller exposes more than ladder logic: web servers, FTP, SNMP, CIP services, USB ports, firmware update paths, and engineering protocols. Turn off what you do not need.
+
+Baseline:
+
+- disable unused services and ports
+- change default credentials and remove defaults
+- restrict programming access by role and network path
+- protect physical ports and key switches
+- keep firmware supported and documented
+- log program downloads and mode changes`,
+      },
+      {
+        id: "backups",
+        title: "Backups are not a file on someone's laptop",
+        body: `A recoverable backup includes the program, comments, tag database, firmware version, HMI project, network configuration, and the procedure to restore it.
+
+Store copies offline and off-site. Test restoration on a spare controller or simulator. Record the date, source, version, and person who verified it. An untested backup is a hope, not a control.`,
+      },
+      {
+        id: "change",
+        title: "Change control that engineers will follow",
+        body: `Make the safe path the easy path:
+
+- version control or documented archive for every program
+- change request with reason, risk, and rollback plan
+- peer review for safety and sequence changes
+- test evidence from a simulator or dry run
+- post-change verification and updated drawings
+- audit trail of who downloaded what and when
+
+If the process takes three hours to change one timer, people will bypass it. Design a lightweight path for low-risk changes and a rigorous path for safety-critical ones.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What is a valid PLC backup?",
+        options: ["Only the ladder file", "Program, comments, tags, firmware, HMI, network config, and restore procedure", "A screenshot of the HMI", "A printed wiring diagram"],
+        answer: 1,
+        explanation: "Recovery requires the full project and the knowledge to restore it, not just one source file.",
+      },
+      {
+        question: "Why test a backup restoration?",
+        options: ["To fill time during a shutdown", "To prove the backup is usable before an emergency", "To make the file larger", "To avoid change control"],
+        answer: 1,
+        explanation: "An untested backup may be incomplete or incompatible when it is needed most.",
+      },
+    ],
+    relatedProblems: ["seal-in-motor-starter", "sensor-disagreement-trip"],
+  },
+  {
+    slug: "ot-incident-response",
+    title: "OT Incident Response",
+    subtitle: "Detect, contain, recover, and learn without making it worse.",
+    track: "OT Cybersecurity",
+    level: "Advanced",
+    minutes: 18,
+    summary:
+      "Build an OT incident response playbook that protects people and production first, isolates safely, and restores with evidence.",
+    tags: ["Incident response", "Forensics", "Recovery", "Playbooks"],
+    sections: [
+      {
+        id: "triage",
+        title: "Triage with the process in the room",
+        body: `An OT incident is not just an IT ticket. Start with people and process:
+
+1. Is anyone at risk?
+2. Is the process in a safe state?
+3. What is the blast radius?
+4. What evidence do we need to preserve?
+5. Who has authority to stop production?
+
+Do not rush to reboot or reimage a controller. That may destroy the evidence and the only copy of the running program.`,
+      },
+      {
+        id: "contain",
+        title: "Contain without flattening the plant",
+        body: `Containment options include isolating a cell, blocking a firewall conduit, disabling a remote session, or moving to manual operation. Choose the least disruptive action that stops the spread.
+
+Emergency changes need a named decision-maker and a communication path. Pre-write the first 30 minutes of the playbook so no one is inventing it during the incident.`,
+      },
+      {
+        id: "recover",
+        title: "Recover and learn",
+        body: `Recovery is a controlled engineering activity:
+
+- restore from a verified backup
+- validate firmware and configuration
+- test I/O and safety functions
+- run a dry cycle before production
+- monitor for recurrence
+- preserve logs and a timeline
+
+Afterward, run a blameless review. Update the asset inventory, firewall rules, detection content, backups, and training. The incident is not closed when the line restarts; it is closed when the same path is less likely to work again.`,
+      },
+    ],
+    quiz: [
+      {
+        question: "What should come first in an OT incident?",
+        options: ["Reimage every server", "Protect people and put the process in a safe state", "Delete all logs", "Email the vendor"],
+        answer: 1,
+        explanation: "Safety and process stability precede forensic or IT-centric recovery steps.",
+      },
+      {
+        question: "Why preserve evidence before rebooting?",
+        options: ["To make the incident last longer", "To understand the cause and prevent recurrence", "Because reboots are forbidden", "To avoid backups"],
+        answer: 1,
+        explanation: "Logs, memory, and configuration state can be lost on reboot and are essential to root-cause analysis.",
+      },
+    ],
+    relatedProblems: ["sensor-disagreement-trip", "conveyor-jam-recovery"],
+  },
 ];
 
 export const tracks: Track[] = [
@@ -571,6 +1291,66 @@ export const tracks: Track[] = [
     accent: "cyan",
     lessons: ["analog-signals"],
     badge: "Loop Tuner",
+  },
+  {
+    slug: "plc-languages",
+    title: "PLC Languages",
+    description:
+      "Read and choose between Ladder, Function Block Diagram, Sequential Function Chart, Structured Text, and Instruction List.",
+    level: "Foundation",
+    minutes: 15,
+    accent: "emerald",
+    lessons: ["iec-languages"],
+    badge: "Polyglot",
+  },
+  {
+    slug: "hmi-and-scada",
+    title: "HMI & SCADA",
+    description:
+      "Design operator screens, alarm systems, tag models, historians, and SCADA architectures that hold up under pressure.",
+    level: "Intermediate",
+    minutes: 47,
+    accent: "violet",
+    lessons: ["hmi-design-that-works", "alarm-management", "scada-architecture"],
+    badge: "Operator Advocate",
+  },
+  {
+    slug: "mes-and-integration",
+    title: "MES & Integration",
+    description:
+      "Connect production to the business with MES workflows, SQL, REST APIs, .NET services, and resilient ERP integration.",
+    level: "Intermediate",
+    minutes: 17,
+    accent: "cyan",
+    lessons: ["mes-erp-integration"],
+    badge: "Integration Engineer",
+  },
+  {
+    slug: "industrial-networking",
+    title: "Industrial Networking",
+    description:
+      "Compare EtherNet/IP, Modbus TCP, OPC UA, and MQTT, then design segmented, observable plant networks.",
+    level: "Intermediate",
+    minutes: 16,
+    accent: "amber",
+    lessons: ["industrial-protocols"],
+    badge: "Packet Wrangler",
+  },
+  {
+    slug: "ot-cybersecurity",
+    title: "OT Cybersecurity",
+    description:
+      "Protect availability and safety with Purdue zones, secure remote access, controller hardening, verified backups, and incident response.",
+    level: "Advanced",
+    minutes: 72,
+    accent: "violet",
+    lessons: [
+      "ot-security-foundations",
+      "ot-segmentation-remote-access",
+      "plc-hardening-backups",
+      "ot-incident-response",
+    ],
+    badge: "OT Defender",
   },
 ];
 

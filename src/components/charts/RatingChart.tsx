@@ -32,12 +32,12 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
       <svg viewBox={`0 0 ${width} ${height}`} className="mt-2 w-full" role="img" aria-label="Rating history chart">
         <defs>
           <linearGradient id="ratingFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#10B981" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+            <stop offset="0%" stopColor="#7C60B2" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#7C60B2" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="ratingStroke" x1="0" x2="1">
-            <stop offset="0%" stopColor="#34D399" />
-            <stop offset="100%" stopColor="#22D3EE" />
+            <stop offset="0%" stopColor="#B8A1E3" />
+            <stop offset="100%" stopColor="#8FA7E8" />
           </linearGradient>
         </defs>
         {thresholds.map((rating) => (
@@ -69,9 +69,9 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
         <path d={line} fill="none" stroke="url(#ratingStroke)" strokeWidth="2" strokeLinejoin="round" />
         {points.map((point, index) => (
           <g key={`${point.label}-${index}`}>
-            <circle cx={xFor(index)} cy={yFor(point.rating)} r="2.6" fill="#0B1119" stroke="#34D399" strokeWidth="1.5" />
+            <circle cx={xFor(index)} cy={yFor(point.rating)} r="2.6" fill="#141020" stroke="#B8A1E3" strokeWidth="1.5" />
             {index === points.length - 1 ? (
-              <text x={xFor(index) - 4} y={yFor(point.rating) - 8} fontSize="8" fontFamily="monospace" fill="#34D399" textAnchor="end">
+              <text x={xFor(index) - 4} y={yFor(point.rating) - 8} fontSize="8" fontFamily="monospace" fill="#B8A1E3" textAnchor="end">
                 {point.rating}
               </text>
             ) : null}

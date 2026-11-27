@@ -23,27 +23,27 @@ import { cn } from "@/lib/utils";
 function ConveyorArt() {
   return (
     <svg viewBox="0 0 360 140" className="h-full w-full" aria-hidden="true">
-      <rect x="24" y="82" width="312" height="8" rx="4" fill="#1B2636" />
+      <rect x="24" y="82" width="312" height="8" rx="4" fill="#2A2238" />
       <rect x="32" y="90" width="296" height="14" rx="7" fill="#0F1824" stroke="#26364A" />
-      <path d="M44 97h272" stroke="#10B981" strokeWidth="2" strokeDasharray="8 6" opacity="0.6" />
+      <path d="M44 97h272" stroke="#8A72C0" strokeWidth="2" strokeDasharray="8 6" opacity="0.6" />
       {[60, 110, 160, 210, 260, 310].map((x) => (
         <circle key={x} cx={x} cy="111" r="6" fill="#0B111A" stroke="#29394D" />
       ))}
       {[58, 150, 242].map((x) => (
         <g key={x}>
-          <rect x={x} y="59" width="36" height="25" rx="3" fill="#6B5130" stroke="#94713F" />
-          <path d={`M${x} 68h36`} stroke="#9E7A45" />
+          <rect x={x} y="59" width="36" height="25" rx="3" fill="#664C98" stroke="#8A72C0" />
+          <path d={`M${x} 68h36`} stroke="#B8A1E3" />
         </g>
       ))}
-      <line x1="180" y1="22" x2="180" y2="84" stroke="#FB7185" strokeDasharray="3 4" />
-      <circle cx="180" cy="22" r="3" fill="#FB7185" />
+      <line x1="180" y1="22" x2="180" y2="84" stroke="#B45F78" strokeDasharray="3 4" />
+      <circle cx="180" cy="22" r="3" fill="#B45F78" />
       <g>
         <rect x="306" y="28" width="7" height="54" fill="#1D2938" />
-        <path d="M292 28h35l-6-16h-23z" fill="#FB7185" opacity="0.8" />
-        <circle cx="309" cy="16" r="20" fill="#FB7185" opacity="0.08" />
+        <path d="M292 28h35l-6-16h-23z" fill="#B45F78" opacity="0.8" />
+        <circle cx="309" cy="16" r="20" fill="#B45F78" opacity="0.08" />
       </g>
-      <rect x="42" y="22" width="62" height="20" rx="4" fill="#0E3B33" stroke="#10B981" />
-      <text x="73" y="35" textAnchor="middle" fontSize="8" fill="#34D399" fontFamily="monospace">RUN</text>
+      <rect x="42" y="22" width="62" height="20" rx="4" fill="#2A2238" stroke="#8A72C0" />
+      <text x="73" y="35" textAnchor="middle" fontSize="8" fill="#B8A1E3" fontFamily="monospace">RUN</text>
     </svg>
   );
 }
@@ -52,25 +52,25 @@ function TankArt() {
   return (
     <svg viewBox="0 0 360 140" className="h-full w-full" aria-hidden="true">
       <rect x="120" y="18" width="120" height="104" rx="9" fill="#0A1119" stroke="#2C3A4F" strokeWidth="3" />
-      <rect x="124" y="52" width="112" height="66" rx="5" fill="#0891B2" opacity="0.45" />
-      <path d="M124 52q28-3 56 0t56 0" fill="none" stroke="#67E8F9" strokeWidth="1.5" opacity="0.7" />
+      <rect x="124" y="52" width="112" height="66" rx="5" fill="#6577B3" opacity="0.45" />
+      <path d="M124 52q28-3 56 0t56 0" fill="none" stroke="#B9A4E8" strokeWidth="1.5" opacity="0.7" />
       <path d="M60 30h40v30" stroke="#2C3E54" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <rect x="86" y="18" width="28" height="18" rx="3" fill="#0E3B33" stroke="#10B981" />
-      <text x="100" y="30" textAnchor="middle" fontSize="7" fill="#34D399" fontFamily="monospace">FV</text>
+      <rect x="86" y="18" width="28" height="18" rx="3" fill="#2A2238" stroke="#8A72C0" />
+      <text x="100" y="30" textAnchor="middle" fontSize="7" fill="#B8A1E3" fontFamily="monospace">FV</text>
       <path d="M240 122v-20" stroke="#2C3E54" strokeWidth="7" />
-      <circle cx="240" cy="128" r="8" fill="#0E3B33" stroke="#10B981" />
+      <circle cx="240" cy="128" r="8" fill="#2A2238" stroke="#8A72C0" />
       <text x="180" y="92" textAnchor="middle" fontSize="20" fill="#E6F7FF" fontFamily="monospace">50%</text>
-      <text x="180" y="108" textAnchor="middle" fontSize="7" fill="#7FD8E8" fontFamily="monospace">LEVEL</text>
+      <text x="180" y="108" textAnchor="middle" fontSize="7" fill="#B8A1E3" fontFamily="monospace">LEVEL</text>
       {[0, 30, 70, 100].map((mark) => {
         const y = 122 - (mark / 100) * 104;
         return (
           <g key={mark}>
-            <line x1="120" y1={y} x2="240" y2={y} stroke="#34D399" strokeDasharray="3 5" opacity={mark === 30 || mark === 70 ? 0.4 : 0.1} />
+            <line x1="120" y1={y} x2="240" y2={y} stroke="#B8A1E3" strokeDasharray="3 5" opacity={mark === 30 || mark === 70 ? 0.4 : 0.1} />
             <text x="246" y={y + 3} fontSize="6.5" fill="#48576C" fontFamily="monospace">{mark}%</text>
           </g>
         );
       })}
-      <path d="M275 70a20 20 0 0 1 40 0" fill="none" stroke="#22D3EE" strokeWidth="2" opacity="0.6" />
+      <path d="M275 70a20 20 0 0 1 40 0" fill="none" stroke="#9EAEE8" strokeWidth="2" opacity="0.6" />
       <text x="295" y="88" textAnchor="middle" fontSize="7" fill="#4E5E74" fontFamily="monospace">LT-101</text>
     </svg>
   );

@@ -16,30 +16,30 @@
   --accent-bright: 102 76 152;
   --accent-dim: 184 161 227;
   --accent-soft: 240 235 250;
-  --cyan: 47 111 126;
-  --amber: 158 106 18;
-  --rose: 179 56 56;
-  --violet: 107 91 149;
+  --cyan: 101 119 179;
+  --amber: 164 122 140;
+  --rose: 180 95 120;
+  --violet: 138 114 192;
 }
 
 .dark {
-  --bg: 23 22 20;
-  --surface: 30 29 26;
-  --panel: 35 34 31;
-  --elevated: 42 40 36;
-  --line: 56 53 47;
-  --line-strong: 78 74 65;
-  --ink: 245 242 234;
-  --muted: 176 170 157;
-  --faint: 128 122 109;
+  --bg: 20 18 26;
+  --surface: 27 24 34;
+  --panel: 32 29 40;
+  --elevated: 39 35 48;
+  --line: 54 48 65;
+  --line-strong: 76 68 92;
+  --ink: 244 241 249;
+  --muted: 178 170 191;
+  --faint: 128 121 143;
   --accent: 184 161 227;
   --accent-bright: 205 188 240;
   --accent-dim: 124 96 178;
   --accent-soft: 48 40 62;
-  --cyan: 120 183 196;
-  --amber: 216 164 74;
-  --rose: 224 122 122;
-  --violet: 169 155 208;
+  --cyan: 158 174 232;
+  --amber: 212 167 181;
+  --rose: 227 154 174;
+  --violet: 185 164 232;
 }
 
 * {

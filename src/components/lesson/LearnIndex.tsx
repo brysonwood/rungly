@@ -13,7 +13,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
-import { lessons, tracks, type Lesson } from "@/lib/data/lessons";
+import { lessons, lessonTags, tracks, type Lesson } from "@/lib/data/lessons";
 import { useProgressStore } from "@/lib/store/progress";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -44,6 +44,7 @@ export function LearnIndex() {
     () => lessons.filter((lesson) => level === "All" || lesson.level === level),
     [level],
   );
+  const totalMinutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:py-10">
@@ -58,6 +59,9 @@ export function LearnIndex() {
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
             Short, practical lessons from engineers who have commissioned real machines. Each
             lesson connects the theory to a problem you can solve immediately.
+          </p>
+          <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
+            {lessons.length} lessons · {tracks.length} tracks · {totalMinutes} minutes · {lessonTags.length} topics
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-line bg-panel/60 px-4 py-3">

@@ -200,6 +200,86 @@ Registration opens two weeks before the event.`,
     ],
     standings: [],
   },
+  {
+    slug: "weekly-05",
+    kind: "weekly",
+    title: "Weekly Contest 05",
+    subtitle: "State machines, jams, and a safety trip.",
+    summary:
+      "A past contest built around sequencing: a batch state machine, a conveyor recovery interlock, and a redundant-sensor trip.",
+    description: `## Final standings
+
+Weekly Contest 05 focused on stateful logic. The batch mixer state machine separated the field: most submissions filled and mixed correctly but failed to handle a stop command mid-drain.
+
+## Problems
+
+- Batch Mixer State Machine (Hard)
+- Conveyor Jam Recovery (Medium)
+- Seal-In Motor Starter (Easy)
+- Sensor Disagreement Trip (Expert)
+
+## Takeaway
+
+State machines need an explicit idle state, explicit fault state, and a defined response to Stop in every state. If you can only describe the happy path, you have not finished the design.`,
+    cadence: "Weekly · Closed",
+    duration: "90 minutes",
+    problemSlugs: [
+      "batch-mixer-state-machine",
+      "conveyor-jam-recovery",
+      "seal-in-motor-starter",
+      "sensor-disagreement-trip",
+    ],
+    participants: 531,
+    reward: "Contest complete",
+    rules: ["This contest is closed.", "Solutions are now visible.", "Rating changes have been applied."],
+    standings: [
+      { rank: 1, username: "marcus.logix", name: "Marcus Chen", score: 155, penalty: "48:12", delta: 25 },
+      { rank: 2, username: "ladder_logic", name: "Priya Raman", score: 145, penalty: "56:40", delta: 21 },
+      { rank: 3, username: "estop_ella", name: "Ella Fischer", score: 135, penalty: "62:08", delta: 18 },
+      { rank: 4, username: "st_sam", name: "Sam Whitaker", score: 95, penalty: "50:17", delta: 12 },
+      { rank: 5, username: "pid_pete", name: "Peter Novak", score: 70, penalty: "58:55", delta: 8 },
+    ],
+  },
+  {
+    slug: "weekly-04",
+    kind: "weekly",
+    title: "Weekly Contest 04",
+    subtitle: "Analog signals and noisy field devices.",
+    summary:
+      "The first analog-focused contest: 4–20 mA scaling, tank hysteresis, a noisy photo-eye, and a safety trip.",
+    description: `## Final standings
+
+Weekly Contest 04 introduced analog scaling. The most common failure was a negative raw input skipping the scale block because the enable contact was missing.
+
+## Problems
+
+- 4–20 mA Scaling (Easy)
+- Tank Level Hysteresis (Medium)
+- Debounce a Noisy Sensor (Medium)
+- Sensor Disagreement Trip (Expert)
+
+## Takeaway
+
+Analog code must handle the full raw range, including negative values, wire breaks, and out-of-range transmitters. The PLC should fail to a known safe state, not a random scaled number.`,
+    cadence: "Weekly · Closed",
+    duration: "90 minutes",
+    problemSlugs: [
+      "4-20ma-scaling",
+      "tank-level-hysteresis",
+      "debounce-noisy-sensor",
+      "sensor-disagreement-trip",
+    ],
+    participants: 476,
+    reward: "Contest complete",
+    rules: ["This contest is closed.", "Solutions are now visible.", "Rating changes have been applied."],
+    standings: [
+      { rank: 1, username: "servo_sarah", name: "Sarah Okafor", score: 145, penalty: "44:36", delta: 24 },
+      { rank: 2, username: "tank_toni", name: "Toni Garza", score: 135, penalty: "52:10", delta: 20 },
+      { rank: 3, username: "ton_tamer", name: "Henrik Sørensen", score: 115, penalty: "57:48", delta: 16 },
+      { rank: 4, username: "io_isaac", name: "Isaac Romero", score: 80, penalty: "61:03", delta: 11 },
+      { rank: 5, username: "plc_newbie", name: "Mina Park", score: 65, penalty: "66:29", delta: 9 },
+    ],
+  },
 ];
 
 export function getChallengeBySlug(slug: string): Challenge | undefined {
