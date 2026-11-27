@@ -488,7 +488,7 @@ function Mixer({ values }: { values: Record<string, boolean | number> }) {
 
         {/* heater coils */}
         <g opacity={heater ? 1 : 0.35}>
-          <path d="M225 220c10-10 20 10 30 0s20 10 30 0 20 10 30 0 20 10 30 0 20 10 30 0 20 10 30 0" fill="none" stroke={heater ? "#D4A7B5" : "#463D5F"} strokeWidth="3" strokeLinecap="round" style={{ filter: heater ? "drop-shadow(0 0 6px rgba(245,181,68,.5))" : "none" }} />
+          <path d="M225 220c10-10 20 10 30 0s20 10 30 0 20 10 30 0 20 10 30 0 20 10 30 0 20 10 30 0" fill="none" stroke={heater ? "#D4A7B5" : "#463D5F"} strokeWidth="3" strokeLinecap="round" />
           <text x="410" y="224" fontSize="7" fontFamily="var(--font-mono)" fill={heater ? "#D4A7B5" : "#5B5178"}>
             {heater ? "HEATING" : "HEATER OFF"}
           </text>
@@ -564,7 +564,7 @@ function Generic({ values }: { values: Record<string, boolean | number> }) {
               <span
                 className={cn(
                   "h-1.5 w-1.5 shrink-0 rounded-full",
-                  active ? "bg-accent-bright shadow-[0_0_8px_rgba(52,211,153,.8)]" : "bg-faint/40",
+                  active ? "bg-accent-bright" : "bg-faint/40",
                 )}
               />
               <span className="min-w-0 flex-1 truncate font-mono text-[9px] text-muted">{name}</span>

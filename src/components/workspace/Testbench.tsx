@@ -372,7 +372,7 @@ export function Testbench({
                     <span
                       className={cn(
                         "h-1.5 w-1.5 rounded-full",
-                        on ? "bg-cyan shadow-[0_0_7px_rgba(34,211,238,.7)]" : "bg-faint/40",
+                        on ? "bg-cyan" : "bg-faint/40",
                       )}
                     />
                     {tag.name}
