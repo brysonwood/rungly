@@ -711,4 +711,4 @@ export function ScenarioWorkspace({ scenario }: { scenario: Scenario }) {
 }
 
 const buttonStylesPrimary =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-accent/40 bg-accent px-4 text-[13px] font-semibold text-[#04140E] transition hover:bg-accent-bright";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-accent/40 bg-accent px-4 text-[13px] font-semibold text-white transition hover:bg-accent-bright dark:bg-accent-dim dark:text-white dark:hover:bg-accent dark:hover:text-[#171421]";

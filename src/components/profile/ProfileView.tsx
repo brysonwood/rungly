@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import type { ProfileData, Badge as ProfileBadge } from "@/lib/data/profile";
 import { getRankedUsers, tierForRating, nextTier, users, type UserSummary } from "@/lib/data/users";
-import { useAccountStore, accountToUser } from "@/lib/store/account";
+import { useAccountStore, accountToUser, normalizeGradient } from "@/lib/store/account";
 import { getProblemBySlug, problems } from "@/lib/data/problems";
 import { useProgressStore } from "@/lib/store/progress";
 import { Avatar } from "@/components/site/Avatar";
@@ -79,7 +79,7 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
           headline: account.headline,
           company: account.company,
           country: account.country || profile.user.country,
-          gradient: account.gradient || profile.user.gradient,
+          gradient: normalizeGradient(account.gradient || profile.user.gradient),
           bio: account.bio,
           location: account.location,
           website: account.website,

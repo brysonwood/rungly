@@ -18,7 +18,7 @@ import {
   Trophy,
   UserRound,
 } from "lucide-react";
-import { useAccountStore, useCurrentAccount, accountToUser } from "@/lib/store/account";
+import { useAccountStore, useCurrentAccount, accountToUser, normalizeGradient } from "@/lib/store/account";
 import { useProgressStore } from "@/lib/store/progress";
 import { getRankedUsers, rankFor, tierForRating, users } from "@/lib/data/users";
 import { Avatar } from "@/components/site/Avatar";
@@ -30,10 +30,10 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const gradientChoices = [
-  "from-violet-300 to-purple-500",
-  "from-indigo-300 to-violet-600",
+  "from-purple-300 to-purple-500",
+  "from-indigo-300 to-purple-600",
   "from-fuchsia-300 to-purple-500",
-  "from-rose-300 to-fuchsia-500",
+  "from-pink-300 to-fuchsia-500",
   "from-purple-300 to-indigo-500",
   "from-blue-300 to-indigo-500",
 ];
@@ -80,7 +80,7 @@ export function AccountSettings() {
       website: account.website,
       github: account.github,
       linkedin: account.linkedin,
-      gradient: account.gradient,
+      gradient: normalizeGradient(account.gradient),
     });
   }, [account]);
 

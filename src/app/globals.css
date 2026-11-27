@@ -42,6 +42,29 @@
   --violet: 185 164 232;
 }
 
+/* The HMI canvas is an operator-screen preview, so it keeps a light control-room palette in both app themes. */
+.hmi-canvas {
+  --bg: 247 245 240;
+  --surface: 241 238 231;
+  --panel: 255 255 255;
+  --elevated: 250 249 245;
+  --line: 228 223 212;
+  --line-strong: 207 200 186;
+  --ink: 28 27 24;
+  --muted: 101 98 90;
+  --faint: 139 135 123;
+  --accent: 124 96 178;
+  --accent-bright: 102 76 152;
+  --accent-dim: 184 161 227;
+  --accent-soft: 240 235 250;
+  --cyan: 101 119 179;
+  --amber: 164 122 140;
+  --rose: 180 95 120;
+  --violet: 138 114 192;
+  color: rgb(var(--ink));
+  color-scheme: light;
+}
+
 * {
   border-color: rgb(var(--line));
 }

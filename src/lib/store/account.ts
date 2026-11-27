@@ -30,13 +30,27 @@ interface AccountState {
 }
 
 const gradients = [
-  "from-violet-300 to-purple-500",
-  "from-indigo-300 to-violet-600",
+  "from-purple-300 to-purple-500",
+  "from-indigo-300 to-purple-600",
   "from-fuchsia-300 to-purple-500",
-  "from-rose-300 to-fuchsia-500",
+  "from-pink-300 to-fuchsia-500",
   "from-purple-300 to-indigo-500",
   "from-blue-300 to-indigo-500",
 ];
+
+const legacyGradients: Record<string, string> = {
+  "from-orange-400 to-rose-500": "from-fuchsia-300 to-purple-500",
+  "from-emerald-400 to-teal-600": "from-purple-300 to-purple-500",
+  "from-sky-400 to-indigo-600": "from-blue-300 to-indigo-500",
+  "from-amber-400 to-orange-600": "from-pink-300 to-fuchsia-500",
+  "from-violet-400 to-purple-600": "from-purple-300 to-indigo-500",
+  "from-cyan-400 to-blue-600": "from-indigo-300 to-purple-600",
+  "from-emerald-400 to-cyan-500": "from-purple-300 to-purple-500",
+};
+
+export function normalizeGradient(gradient: string): string {
+  return legacyGradients[gradient] ?? gradient;
+}
 
 function slugify(value: string): string {
   return value
@@ -80,7 +94,7 @@ export function accountToUser(account: AccountRecord): UserSummary {
     streak: seed?.streak ?? 0,
     weeklyDelta: seed?.weeklyDelta ?? 0,
     country: account.country || seed?.country || "🌐",
-    gradient: account.gradient || seed?.gradient || gradients[0],
+    gradient: normalizeGradient(account.gradient || seed?.gradient || gradients[0]),
     headline: account.headline || account.bio || "Controls engineer",
     company: account.company || seed?.company || "Independent",
     joined: account.joined || seed?.joined || new Date().toISOString().slice(0, 10),

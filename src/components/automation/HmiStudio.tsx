@@ -119,6 +119,7 @@ export function HmiStudio() {
           const legacyColors: Record<string, string> = {
             "#2f6f7e": "#6577B3",
             "#8f73c9": "#8A72C0",
+            "#c96543": "#8A72C0",
             "#b33838": "#B45F78",
             "#6b5b95": "#7C60B2",
             "#78b7c4": "#8FA7E8",
@@ -397,7 +398,7 @@ export function HmiStudio() {
             onPointerUp={pointerUp}
             onPointerLeave={pointerUp}
             className={cn(
-              "relative mx-auto h-[540px] w-[900px] overflow-hidden rounded-lg border border-line bg-[#fbfaf7] grid-paper",
+              "relative mx-auto h-[540px] w-[900px] overflow-hidden rounded-lg border border-line bg-[#fbfaf7] grid-paper hmi-canvas",
               !preview && "cursor-crosshair",
             )}
             onClick={() => !preview && setSelectedId("")}

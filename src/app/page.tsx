@@ -708,7 +708,7 @@ export default function HomePage() {
               have seen in Studio 5000 without a logic analyzer.”
             </blockquote>
             <div className="mt-4 flex items-center gap-2.5">
-              <Avatar name="Priya Raman" gradient="from-violet-300 to-fuchsia-500" size="sm" />
+              <Avatar name="Priya Raman" gradient="from-purple-300 to-fuchsia-500" size="sm" />
               <div>
                 <p className="text-[10px] text-ink">Priya Raman</p>
                 <p className="font-mono text-[8px] text-faint">Controls Engineer · Meridian Foods</p>

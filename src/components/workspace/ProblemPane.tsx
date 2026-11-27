@@ -98,7 +98,7 @@ export function ProblemPane({
         id: "official-ladder",
         author: "marcus.logix",
         name: "Marcus Chen",
-        gradient: "from-amber-400 to-rose-500",
+        gradient: "from-fuchsia-400 to-pink-500",
         votes: 318,
         language: "Ladder",
         approach:
@@ -113,7 +113,7 @@ export function ProblemPane({
         id: "official-st",
         author: "st_sam",
         name: "Sam Whitaker",
-        gradient: "from-indigo-400 to-violet-600",
+        gradient: "from-indigo-400 to-purple-600",
         votes: 246,
         language: "Structured Text",
         approach:

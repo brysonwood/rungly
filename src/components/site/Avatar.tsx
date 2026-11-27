@@ -2,7 +2,7 @@ import { cn, initials } from "@/lib/utils";
 
 export function Avatar({
   name,
-  gradient = "from-emerald-400 to-cyan-500",
+  gradient = "from-purple-300 to-purple-500",
   size = "md",
   className,
   ring,
@@ -23,7 +23,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold text-[#05130E]",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-semibold text-[#171421]",
         gradient,
         sizes[size],
         ring && "ring-2 ring-bg ring-offset-2 ring-offset-accent/30",
