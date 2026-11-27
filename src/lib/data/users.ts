@@ -238,7 +238,7 @@ export const users: UserSummary[] = [
     streak: 4,
     weeklyDelta: 38,
     country: "🇺🇸",
-    gradient: "from-emerald-400 to-cyan-500",
+    gradient: "from-violet-300 to-purple-500",
     headline: "Building Rungly. Controls engineer, product brain.",
     company: "Rungly",
     joined: "2026-01-04",

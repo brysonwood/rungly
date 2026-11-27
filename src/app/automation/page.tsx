@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   Boxes,
-  Cable,
   Cpu,
   Gauge,
   Monitor,
@@ -43,13 +42,6 @@ const areas = [
     icon: Cpu,
     tag: "Problem workspace",
   },
-  {
-    title: "AutomationDirect",
-    href: "/problems/debounce-noisy-sensor",
-    description: "Practice with Productivity2000/3000-style tag naming, ladder behavior, and DirectLOGIC-compatible I/O addressing.",
-    icon: Cable,
-    tag: "PLC dialects",
-  },
 ];
 
 export default function AutomationPage() {
@@ -74,7 +66,7 @@ export default function AutomationPage() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-2">
+      <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {areas.map((area) => (
           <Link
             key={area.title}

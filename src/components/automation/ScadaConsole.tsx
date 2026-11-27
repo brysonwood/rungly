@@ -92,13 +92,13 @@ export function ScadaConsole() {
 
   const tagRows = useMemo(
     () => [
-      { tag: "Tank_Level", address: "N7:10", value: `${values.Tank_Level.toFixed(1)} %`, kind: "REAL", state: values.Tank_Level > 75 ? "HIGH" : "NORMAL" },
-      { tag: "Pressure", address: "N7:14", value: `${values.Pressure.toFixed(1)} psi`, kind: "REAL", state: values.Pressure > 55 ? "HIGH" : "NORMAL" },
-      { tag: "Temperature", address: "N7:18", value: `${values.Temperature.toFixed(1)} °C`, kind: "REAL", state: values.Temperature > 75 ? "HIGH" : "NORMAL" },
-      { tag: "Fill_Valve", address: "O:2/0", value: values.Fill_Valve ? "TRUE" : "FALSE", kind: "BOOL", state: values.Fill_Valve ? "OPEN" : "CLOSED" },
-      { tag: "Drain_Pump", address: "O:2/1", value: values.Drain_Pump ? "TRUE" : "FALSE", kind: "BOOL", state: values.Drain_Pump ? "RUN" : "STOP" },
-      { tag: "Conveyor_Motor", address: "O:2/2", value: values.Conveyor_Motor ? "TRUE" : "FALSE", kind: "BOOL", state: values.Conveyor_Motor ? "RUN" : "STOP" },
-      { tag: "Photo_Eye", address: "I:1/0", value: values.Photo_Eye ? "TRUE" : "FALSE", kind: "BOOL", state: values.Photo_Eye ? "BLOCKED" : "CLEAR" },
+      { tag: "Tank_Level", source: "Plant/Tank/Level", value: `${values.Tank_Level.toFixed(1)} %`, kind: "REAL", state: values.Tank_Level > 75 ? "HIGH" : "NORMAL" },
+      { tag: "Pressure", source: "Plant/Header/Pressure", value: `${values.Pressure.toFixed(1)} psi`, kind: "REAL", state: values.Pressure > 55 ? "HIGH" : "NORMAL" },
+      { tag: "Temperature", source: "Plant/Header/Temperature", value: `${values.Temperature.toFixed(1)} °C`, kind: "REAL", state: values.Temperature > 75 ? "HIGH" : "NORMAL" },
+      { tag: "Fill_Valve", source: "Plant/Tank/FillValve", value: values.Fill_Valve ? "TRUE" : "FALSE", kind: "BOOL", state: values.Fill_Valve ? "OPEN" : "CLOSED" },
+      { tag: "Drain_Pump", source: "Plant/Drain/Pump", value: values.Drain_Pump ? "TRUE" : "FALSE", kind: "BOOL", state: values.Drain_Pump ? "RUN" : "STOP" },
+      { tag: "Conveyor_Motor", source: "Line/Main/Motor", value: values.Conveyor_Motor ? "TRUE" : "FALSE", kind: "BOOL", state: values.Conveyor_Motor ? "RUN" : "STOP" },
+      { tag: "Photo_Eye", source: "Line/Infeed/Eye", value: values.Photo_Eye ? "TRUE" : "FALSE", kind: "BOOL", state: values.Photo_Eye ? "BLOCKED" : "CLEAR" },
     ],
     [values],
   );
@@ -311,7 +311,7 @@ export function ScadaConsole() {
           <div className="rounded-xl border border-line bg-panel p-4">
             <p className="text-sm font-semibold text-ink">Discharge pressure</p>
             <p className="mt-0.5 text-[10px] text-faint">Live process value · psi</p>
-            <MiniTrend samples={samples.map((value) => 42 + (value - 54) * 0.7)} height={180} color="#c96543" />
+            <MiniTrend samples={samples.map((value) => 42 + (value - 54) * 0.7)} height={180} color="rgb(var(--violet))" />
           </div>
           <div className="rounded-xl border border-line bg-panel p-4 lg:col-span-2">
             <p className="text-sm font-semibold text-ink">Performance</p>
@@ -339,7 +339,7 @@ export function ScadaConsole() {
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-ink">Tag browser</p>
-              <p className="mt-0.5 text-[10px] text-faint">Live values from the controller tag database.</p>
+              <p className="mt-0.5 text-[10px] text-faint">Live values from the plant tag provider.</p>
             </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-[8px] text-accent-bright">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-bright" /> ONLINE
@@ -350,7 +350,7 @@ export function ScadaConsole() {
               <thead>
                 <tr className="border-b border-line bg-surface/60 font-mono text-[8px] uppercase tracking-wider text-faint">
                   <th className="px-4 py-2 font-normal">Tag</th>
-                  <th className="px-4 py-2 font-normal">Address</th>
+                  <th className="px-4 py-2 font-normal">Tag path</th>
                   <th className="px-4 py-2 font-normal">Type</th>
                   <th className="px-4 py-2 font-normal">Value</th>
                   <th className="px-4 py-2 font-normal">State</th>
@@ -360,7 +360,7 @@ export function ScadaConsole() {
                 {tagRows.map((row) => (
                   <tr key={row.tag} className="border-b border-line/60 last:border-0">
                     <td className="px-4 py-2 font-mono text-[10px] text-ink">{row.tag}</td>
-                    <td className="px-4 py-2 font-mono text-[9px] text-faint">{row.address}</td>
+                    <td className="px-4 py-2 font-mono text-[9px] text-faint">{row.source}</td>
                     <td className="px-4 py-2 font-mono text-[9px] text-faint">{row.kind}</td>
                     <td className="px-4 py-2 font-mono text-[10px] text-ink">{row.value}</td>
                     <td className={cn("px-4 py-2 font-mono text-[9px]", row.state === "HIGH" || row.state === "BLOCKED" ? "text-amber" : "text-accent-bright")}>{row.state}</td>
@@ -375,7 +375,7 @@ export function ScadaConsole() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-[10px] text-muted">
         <span className="inline-flex items-center gap-2">
           <Server className="h-3.5 w-3.5 text-accent" />
-          Site 04 · Line controller ONLINE · scan 10 ms
+          Site 04 · Line controller ONLINE · tag refresh 600 ms
         </span>
         <span className="inline-flex items-center gap-2 font-mono text-[9px] text-faint">
           <ArrowUpRight className="h-3 w-3" /> values are simulated for the demo

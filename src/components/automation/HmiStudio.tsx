@@ -55,7 +55,7 @@ const PALETTE: { kind: WidgetKind; label: string; icon: React.ComponentType<{ cl
 
 const DEFAULT_WIDGETS: HmiWidget[] = [
   { id: "w1", kind: "tank", label: "Buffer tank", tag: "Tank_Level", x: 56, y: 78, w: 190, h: 250, color: "#2f6f7e" },
-  { id: "w2", kind: "gauge", label: "Discharge pressure", tag: "Pressure", x: 292, y: 78, w: 180, h: 130, color: "#c96543" },
+  { id: "w2", kind: "gauge", label: "Discharge pressure", tag: "Pressure", x: 292, y: 78, w: 180, h: 130, color: "#8f73c9" },
   { id: "w3", kind: "numeric", label: "Temperature", tag: "Temperature", x: 510, y: 78, w: 170, h: 90, color: "#1c1b18" },
   { id: "w4", kind: "alarm", label: "Line alarm", tag: "Alarm_Stack", x: 56, y: 356, w: 620, h: 64, color: "#b33838" },
   { id: "w5", kind: "trend", label: "Level trend", tag: "Tank_Level", x: 292, y: 236, w: 388, h: 94, color: "#6b5b95" },
@@ -129,7 +129,7 @@ export function HmiStudio() {
       y: 80 + (widgets.length % 3) * 28,
       w: kind === "alarm" ? 420 : kind === "trend" ? 300 : 160,
       h: kind === "alarm" ? 64 : kind === "trend" ? 100 : 120,
-      color: kind === "alarm" ? "#b33838" : kind === "gauge" ? "#c96543" : "#2f6f7e",
+      color: kind === "alarm" ? "#b33838" : kind === "gauge" ? "#8f73c9" : "#2f6f7e",
     };
     setWidgets((current) => [...current, next]);
     setSelectedId(id);
@@ -348,7 +348,7 @@ export function HmiStudio() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-[10px] text-muted">
         <span className="inline-flex items-center gap-2">
           <BarChart3 className="h-3.5 w-3.5 text-accent" />
-          Native tags: {TAG_OPTIONS.length} · scan rate 10 ms · screen 900 × 540
+          Tag bindings: {TAG_OPTIONS.length} · preview refresh 450 ms · screen 900 × 540
         </span>
         <span className="font-mono text-[9px] text-faint">HMI preview · values simulated from plant tags</span>
       </div>
