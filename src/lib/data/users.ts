@@ -18,6 +18,11 @@ export interface UserSummary {
   headline: string;
   company: string;
   joined: string;
+  bio?: string;
+  location?: string;
+  website?: string;
+  github?: string;
+  linkedin?: string;
 }
 
 export interface TierInfo {
@@ -237,6 +242,11 @@ export const users: UserSummary[] = [
     headline: "Building Rungly. Controls engineer, product brain.",
     company: "Rungly",
     joined: "2026-01-04",
+    bio: "Controls engineer and product builder. I started Rungly because the best way to learn a PLC pattern is to make it fail safely, then fix it. Ladder logic, Structured Text, HMIs, and the occasional 3 a.m. commissioning call.",
+    location: "United States",
+    website: "https://rungly.io",
+    github: "brysonwood",
+    linkedin: "brysonwood",
   },
   {
     username: "conveyor_kate",

@@ -201,7 +201,7 @@ function InstructionCell({
         }}
         className={cn(
           "group relative h-[90px] shrink-0 rounded-lg transition",
-          "hover:bg-white/[0.025]",
+          "hover:bg-surface",
           selected && "bg-accent/[0.055] ring-1 ring-inset ring-accent/35",
           !readOnly && "cursor-pointer",
         )}
@@ -237,7 +237,7 @@ function InstructionCell({
             node.operands[0]
               ? active
                 ? "text-accent-bright"
-                : "text-ink/85 hover:bg-white/5"
+                : "text-ink/85 hover:bg-surface"
               : "border border-dashed border-lineStrong text-faint",
             editingOperand === 0 && "ring-1 ring-accent/60",
           )}
@@ -305,7 +305,7 @@ function InstructionCell({
               <span
                 className={cn(
                   "rounded px-1 py-px font-mono text-[7.5px]",
-                  done ? "bg-accent/15 text-accent-bright" : "bg-white/[0.04] text-faint",
+                  done ? "bg-accent/15 text-accent-bright" : "bg-surface text-faint",
                 )}
               >
                 DN
@@ -316,7 +316,7 @@ function InstructionCell({
                     "rounded px-1 py-px font-mono text-[7.5px]",
                     isActive(values, `${node.operands[0]}.TT`)
                       ? "bg-amber/15 text-amber"
-                      : "bg-white/[0.04] text-faint",
+                      : "bg-surface text-faint",
                   )}
                 >
                   TT
@@ -334,7 +334,7 @@ function InstructionCell({
               onClick={(event) => edit(index, event)}
               className={cn(
                 "max-w-full truncate rounded px-1 font-mono text-[9px] transition",
-                operand ? "bg-white/[0.045] text-ink/85 hover:bg-white/[0.09]" : "border border-dashed border-lineStrong text-faint",
+                operand ? "bg-surface text-ink/85 hover:bg-line/60" : "border border-dashed border-lineStrong text-faint",
                 editingOperand === index && "ring-1 ring-accent/60",
               )}
               title={`${operandLabel(index, node.opcode)}: ${operand || "not set"}`}
@@ -352,7 +352,7 @@ function InstructionCell({
               </span>
               <span>{isTimer ? "ms" : "ct"}</span>
             </div>
-            <div className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="mt-0.5 h-0.5 overflow-hidden rounded-full bg-line/60">
               <div
                 className="h-full rounded-full bg-accent/70 transition-[width] duration-100"
                 style={{
@@ -466,7 +466,7 @@ function NeutralRungBar({
           }}
           spellCheck={false}
           className={cn(
-            "h-7 min-w-0 flex-1 rounded border bg-[#080c14] px-2 font-mono text-[10px] text-accent-bright/90 outline-none focus:border-accent/50",
+            "h-7 min-w-0 flex-1 rounded border bg-surface px-2 font-mono text-[10px] text-accent-bright outline-none focus:border-accent/50",
             error ? "border-rose/60" : "border-line",
           )}
         />
@@ -644,7 +644,7 @@ export function LadderView({
                   <button
                     type="button"
                     onClick={() => onDuplicateRung?.(rung.id)}
-                    className="rounded p-1 text-faint hover:bg-white/5 hover:text-ink"
+                    className="rounded p-1 text-faint hover:bg-surface hover:text-ink"
                     title="Duplicate rung"
                   >
                     <Copy className="h-3 w-3" />

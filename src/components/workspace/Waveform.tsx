@@ -193,7 +193,7 @@ export function Waveform({
   });
 
   return (
-    <div className={cn("relative overflow-hidden rounded-lg border border-line bg-[#080c14]", className)}>
+    <div className={cn("relative overflow-hidden rounded-lg border border-line bg-panel", className)}>
       <div className="flex items-center justify-between border-b border-line/70 px-3 py-1.5">
         <div className="flex items-center gap-2 font-mono text-[9px] text-faint">
           <Activity className="h-3 w-3 text-accent-bright/70" />
@@ -227,7 +227,7 @@ export function Waveform({
           y={HEADER}
           width={PLOT_RIGHT - PLOT_LEFT}
           height={chartHeight - HEADER - AXIS}
-          fill="rgba(255,255,255,.012)"
+          fill="rgb(var(--surface))"
         />
         {rows.map((row, index) => (
           <g key={row.signal.name}>
@@ -236,28 +236,28 @@ export function Waveform({
               y={row.top}
               width={PLOT_RIGHT - PLOT_LEFT}
               height={row.height}
-              fill={index % 2 === 0 ? "rgba(255,255,255,.014)" : "transparent"}
+              fill={index % 2 === 0 ? "rgb(var(--surface))" : "transparent"}
             />
             <line
               x1={PLOT_LEFT}
               x2={PLOT_RIGHT}
               y1={row.top + row.height}
               y2={row.top + row.height}
-              stroke="#141d2b"
+              stroke="rgb(var(--line))"
               strokeWidth="1"
             />
             <circle
               cx={10}
               cy={row.top + row.height / 2}
               r={2.5}
-              fill={row.signal.color ?? (row.signal.kind === "digital" ? "#34D399" : "#22D3EE")}
+              fill={row.signal.color ?? (row.signal.kind === "digital" ? "rgb(var(--accent))" : "rgb(var(--cyan))")}
             />
             <text
               x={19}
               y={row.top + row.height / 2 + 3}
               fontSize="9.5"
               fontFamily="var(--font-mono)"
-              fill="#92A0B5"
+              fill="rgb(var(--muted))"
             >
               {row.signal.label ?? row.signal.name}
             </text>
@@ -267,7 +267,7 @@ export function Waveform({
               fontSize="7.5"
               textAnchor="end"
               fontFamily="var(--font-mono)"
-              fill="#4E5E74"
+              fill="rgb(var(--faint))"
             >
               {row.signal.kind === "analog"
                 ? `${analogRanges[row.signal.name]?.min.toFixed(1)}…${analogRanges[row.signal.name]?.max.toFixed(1)}`
@@ -277,7 +277,7 @@ export function Waveform({
               <path
                 d={pathForDigital(row.signal, row.top, row.height)}
                 fill="none"
-                stroke={row.signal.color ?? "#34D399"}
+                stroke={row.signal.color ?? "rgb(var(--accent))"}
                 strokeWidth="1.5"
                 strokeLinejoin="round"
               />
@@ -285,7 +285,7 @@ export function Waveform({
               <polyline
                 points={pathForAnalog(row.signal, row.top, row.height)}
                 fill="none"
-                stroke={row.signal.color ?? "#22D3EE"}
+                stroke={row.signal.color ?? "rgb(var(--cyan))"}
                 strokeWidth="1.4"
                 strokeLinejoin="round"
               />
@@ -300,7 +300,7 @@ export function Waveform({
               x2={tick.x}
               y1={HEADER}
               y2={chartHeight - AXIS}
-              stroke="#131c29"
+              stroke="rgb(var(--line))"
               strokeDasharray="2 4"
             />
             <text
@@ -309,7 +309,7 @@ export function Waveform({
               textAnchor="middle"
               fontSize="8"
               fontFamily="var(--font-mono)"
-              fill="#48576C"
+              fill="rgb(var(--faint))"
             >
               {tick.label}
             </text>
@@ -325,13 +325,13 @@ export function Waveform({
                 x2={x}
                 y1={HEADER + 2}
                 y2={chartHeight - AXIS - 2}
-                stroke={marker.ok ? "#10B981" : "#FB7185"}
-                strokeOpacity="0.25"
+                stroke={marker.ok ? "rgb(var(--accent))" : "rgb(var(--rose))"}
+                strokeOpacity="0.3"
                 strokeDasharray="2 3"
               />
               <path
                 d={`M ${x} ${HEADER + 2} l 3.5 3.5 l -3.5 3.5 l -3.5 -3.5 z`}
-                fill={marker.ok ? "#34D399" : "#FB7185"}
+                fill={marker.ok ? "rgb(var(--accent))" : "rgb(var(--rose))"}
               />
             </g>
           );
@@ -344,15 +344,15 @@ export function Waveform({
               x2={xFor(currentTimeMs ?? hover?.timeMs ?? 0)}
               y1={HEADER}
               y2={chartHeight - AXIS}
-              stroke="#34D399"
+              stroke="rgb(var(--accent))"
               strokeWidth="1"
-              strokeOpacity="0.7"
+              strokeOpacity="0.75"
             />
             <circle
               cx={xFor(currentTimeMs ?? hover?.timeMs ?? 0)}
               cy={HEADER}
               r="2.5"
-              fill="#34D399"
+              fill="rgb(var(--accent))"
             />
           </g>
         ) : null}

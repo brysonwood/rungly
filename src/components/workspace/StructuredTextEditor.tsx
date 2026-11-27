@@ -235,6 +235,15 @@ export function StructuredTextEditor({
   const monacoRef = useRef<Parameters<BeforeMount>[0] | null>(null);
   const [mounted, setMounted] = useState(false);
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const update = () => setIsDark(document.documentElement.classList.contains("dark"));
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
   const onRunRef = useRef(onRun);
 
   tagsRef = tags;
@@ -300,6 +309,43 @@ export function StructuredTextEditor({
         "scrollbarSlider.hoverBackground": "#33445C88",
       },
     });
+    monaco.editor.defineTheme("rungly-light", {
+      base: "vs",
+      inherit: true,
+      rules: [
+        { token: "keyword", foreground: "6B5B95" },
+        { token: "type", foreground: "2F6F7E" },
+        { token: "identifier", foreground: "1C1B18" },
+        { token: "function", foreground: "A94F31" },
+        { token: "comment", foreground: "8B877B", fontStyle: "italic" },
+        { token: "number", foreground: "9E6A12" },
+        { token: "number.float", foreground: "9E6A12" },
+        { token: "operator", foreground: "3B6F86" },
+        { token: "delimiter", foreground: "8B877B" },
+      ],
+      colors: {
+        "editor.background": "#FFFDF8",
+        "editor.foreground": "#1C1B18",
+        "editorLineNumber.foreground": "#B7B1A5",
+        "editorLineNumber.activeForeground": "#65625A",
+        "editor.lineHighlightBackground": "#F5F2EA",
+        "editor.selectionBackground": "#E9D8CF",
+        "editor.inactiveSelectionBackground": "#F1EBE4",
+        "editorCursor.foreground": "#C96543",
+        "editorIndentGuide.background1": "#E4DFD4",
+        "editorIndentGuide.activeBackground1": "#CFC8BA",
+        "editorWidget.background": "#FFFDF8",
+        "editorWidget.border": "#E4DFD4",
+        "editorSuggestWidget.background": "#FFFDF8",
+        "editorSuggestWidget.selectedBackground": "#F7E7DF",
+        "editorHoverWidget.background": "#FFFDF8",
+        "editorHoverWidget.border": "#E4DFD4",
+        "editorGutter.background": "#FFFDF8",
+        "editorOverviewRuler.border": "#00000000",
+        "scrollbarSlider.background": "#CFC8BA66",
+        "scrollbarSlider.hoverBackground": "#B7B1A588",
+      },
+    });
   };
 
   const onMount: OnMount = (editor, monaco) => {
@@ -316,18 +362,18 @@ export function StructuredTextEditor({
   };
 
   return (
-    <div className={cn("relative flex min-h-0 flex-col bg-[#080C14]", className)} style={{ height }}>
+    <div className={cn("relative flex min-h-0 flex-col bg-panel", className)} style={{ height }}>
       <div className="min-h-0 flex-1">
         <Editor
           height="100%"
           language={LANGUAGE_ID}
-          theme="rungly-dark"
+          theme={isDark ? "rungly-dark" : "rungly-light"}
           value={value}
           onChange={(next) => onChange(next ?? "")}
           beforeMount={beforeMount}
           onMount={onMount}
           loading={
-            <div className="flex h-full items-center justify-center bg-[#080C14]">
+            <div className="flex h-full items-center justify-center bg-panel">
               <div className="flex items-center gap-2 font-mono text-[10px] text-faint">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
                 loading editor…

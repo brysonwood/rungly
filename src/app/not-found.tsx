@@ -5,7 +5,6 @@ import { buttonStyles } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-accent/[0.055] blur-3xl" />
       <div className="relative mx-auto flex min-h-[68vh] max-w-2xl flex-col items-center justify-center px-5 py-20 text-center">
         <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-faint">
           <span className="h-px w-8 bg-line" />

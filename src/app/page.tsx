@@ -53,76 +53,55 @@ export default function HomePage() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative">
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-40 mask-fade-b" />
-        <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:pb-24 lg:pt-20">
-          <div className="min-w-0 animate-fade-up">
-            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-surface/70 px-2.5 py-1 text-[11px] text-muted backdrop-blur">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/60 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-              </span>
-              Now in public beta
-              <span className="text-faint">·</span>
-              <span className="text-accent-bright/90">Allen-Bradley Logix live</span>
+      <section className="relative border-b border-line">
+        <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:gap-12 lg:pb-24 lg:pt-20">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[11px] text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Public beta
+              <span className="text-line">·</span>
+              <span className="text-ink">Allen-Bradley + AutomationDirect</span>
             </div>
-            <h1 className="mt-5 max-w-2xl text-balance text-[42px] font-semibold leading-[1.03] tracking-[-0.045em] text-ink sm:text-6xl lg:text-[58px] xl:text-[66px]">
+            <h1 className="mt-6 max-w-2xl text-balance font-display text-[48px] font-normal leading-[0.98] tracking-[-0.025em] text-ink sm:text-[68px] lg:text-[76px]">
               Master the logic
               <br />
-              <span className="text-gradient">that runs the world.</span>
+              <span className="text-accent-bright">that runs the world.</span>
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">
-              LeetCode for controls engineers. Solve real PLC problems, debug ladder logic and
-              Structured Text, and simulate live plants — all in a browser IDE built for the way
-              automation engineers actually work.
+              Practice real PLC problems, debug ladder logic and Structured Text, and operate live
+              plants — in a browser workspace built around the way controls engineers actually work.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/problems" className={buttonStyles("primary", "lg")}>
-                Start solving free <ArrowRight className="h-4 w-4" />
+                Start solving <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="/scenarios" className={buttonStyles("outline", "lg")}>
-                <Play className="h-4 w-4" /> Explore scenario labs
+                <Play className="h-4 w-4" /> Open scenario labs
               </Link>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] text-faint">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3 w-3 text-accent/70" /> Zero install
+                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> Deterministic scan engine
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3 w-3 text-accent/70" /> Ladder + ST
+                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> Hardware-aware grading
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3 w-3 text-accent/70" /> Deterministic 10 ms scan
+                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> No install
               </span>
-            </div>
-            <div className="mt-8 flex items-center gap-3">
-              <div className="flex -space-x-2">
-                {users.slice(0, 4).map((user) => (
-                  <Avatar key={user.username} name={user.name} gradient={user.gradient} size="sm" className="ring-2 ring-bg" />
-                ))}
-              </div>
-              <div>
-                <p className="text-[11px] text-muted">
-                  <span className="font-semibold text-ink">{formatNumber(globalStats.engineers)}</span> controls
-                  engineers practicing
-                </p>
-                <p className="font-mono text-[9px] text-faint">74 countries · 1.28M graded scans</p>
-              </div>
             </div>
           </div>
-          <div className="min-w-0 animate-fade-up [animation-delay:120ms]">
+          <div className="min-w-0">
             <LiveLadderDemo />
           </div>
         </div>
-        <div className="relative border-y border-line bg-surface/30 py-4">
-          <div className="mask-fade-x overflow-hidden">
-            <div className="flex w-max animate-marquee items-center gap-10 px-4">
-              {[...companies, ...companies].map((company, index) => (
-                <span
-                  key={`${company}-${index}`}
-                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint/60"
-                >
-                  {company}
+        <div className="border-t border-line bg-panel/60">
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 text-[10px] text-faint sm:px-6">
+            <span className="font-medium uppercase tracking-[0.16em]">Supported in the workspace</span>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {["Allen-Bradley Logix", "AutomationDirect", "HMI design", "SCADA", "Ladder + ST"].map((item) => (
+                <span key={item} className="font-mono uppercase tracking-[0.12em] text-muted">
+                  {item}
                 </span>
               ))}
             </div>
@@ -130,7 +109,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-4 py-14 sm:px-6 lg:py-20">
+      <section className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:py-16">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: "Live problems", value: problems.length, hint: "and growing weekly", icon: BoxesIcon },
@@ -167,7 +146,6 @@ export default function HomePage() {
         />
         <div className="mt-7 grid gap-3 lg:grid-cols-3">
           <Card className="relative overflow-hidden lg:row-span-2">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
             <Badge tone="emerald">
               <Zap className="h-3 w-3" /> Scan-cycle grading
             </Badge>
@@ -178,27 +156,21 @@ export default function HomePage() {
               Rungly executes your logic at a deterministic 10 ms scan. Tests assert I/O over time,
               catch a one-scan overlap, and fail a timer that fires 10 ms early.
             </p>
-            <div className="mt-5 rounded-xl border border-line bg-[#080c14] p-3">
+            <div className="mt-5 rounded-xl border border-line bg-surface p-3">
               <div className="mb-2 flex items-center justify-between font-mono text-[8px] text-faint">
                 <span>Motor_Run</span>
                 <span className="text-accent-bright/70">sealed</span>
               </div>
               <svg viewBox="0 0 260 54" className="w-full">
-                <defs>
-                  <linearGradient id="heroWave" x1="0" x2="1">
-                    <stop offset="0%" stopColor="#10B981" />
-                    <stop offset="100%" stopColor="#22D3EE" />
-                  </linearGradient>
-                </defs>
                 <path
                   d="M0 42 H50 V12 H150 V42 H205 V12 H260"
                   fill="none"
-                  stroke="url(#heroWave)"
+                  stroke="rgb(var(--accent))"
                   strokeWidth="2"
                 />
-                <path d="M0 42 H50 V12 H150 V42 H205 V12 H260 V54 H0 Z" fill="url(#heroWave)" opacity="0.08" />
+                <path d="M0 42 H50 V12 H150 V42 H205 V12 H260 V54 H0 Z" fill="rgb(var(--accent))" opacity="0.06" />
                 {[0, 52, 104, 156, 208, 260].map((x) => (
-                  <line key={x} x1={x} y1="0" x2={x} y2="54" stroke="#16202D" strokeDasharray="2 4" />
+                  <line key={x} x1={x} y1="0" x2={x} y2="54" stroke="rgb(var(--line))" strokeDasharray="2 4" />
                 ))}
               </svg>
             </div>
@@ -228,17 +200,17 @@ export default function HomePage() {
               Keyboard-first rung editing, inline tag creation, branches, neutral text, and live
               green power flow.
             </p>
-            <div className="mt-4 space-y-1.5 rounded-lg border border-line bg-[#080c14] p-2.5 font-mono text-[9px]">
+            <div className="mt-4 space-y-1.5 rounded-lg border border-line bg-surface p-2.5 font-mono text-[9px]">
               <div className="flex items-center gap-2 text-faint">
-                <span className="rounded bg-white/[0.04] px-1">XIC</span>
+                <span className="rounded bg-panel px-1">XIC</span>
                 <span className="text-accent-bright">Start_PB</span>
               </div>
               <div className="flex items-center gap-2 text-faint">
-                <span className="rounded bg-white/[0.04] px-1">XIO</span>
+                <span className="rounded bg-panel px-1">XIO</span>
                 <span className="text-ink/80">Stop_PB</span>
               </div>
               <div className="flex items-center gap-2 text-faint">
-                <span className="rounded bg-white/[0.04] px-1">OTE</span>
+                <span className="rounded bg-panel px-1">OTE</span>
                 <span className="text-accent-bright">Motor_Run</span>
               </div>
             </div>
@@ -256,7 +228,7 @@ export default function HomePage() {
               Monaco, custom IEC 61131-3 grammar, live tag values on hover, snippets, and scan
               diagnostics.
             </p>
-            <div className="mt-4 rounded-lg border border-line bg-[#080c14] p-2.5 font-mono text-[9px] leading-relaxed">
+            <div className="mt-4 rounded-lg border border-line bg-surface p-2.5 font-mono text-[9px] leading-relaxed">
               <p className="text-violet">CASE</p>
               <p className="pl-3 text-ink/80">State <span className="text-cyan">OF</span></p>
               <p className="pl-6 text-faint">0: Fill_Valve := TRUE;</p>
@@ -358,7 +330,7 @@ export default function HomePage() {
                         ? "bg-accent/40"
                         : index % 5 === 0
                           ? "bg-accent/20"
-                          : "bg-white/[0.04]",
+                          : "bg-line/60",
                     )}
                   />
                 ))}
@@ -369,12 +341,41 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-faint">Automation studio</p>
+            <h2 className="mt-1 font-display text-3xl text-ink sm:text-4xl">Follow the signal.</h2>
+          </div>
+          <Link href="/automation" className="inline-flex items-center gap-1 text-xs font-medium text-accent-bright hover:underline">
+            Explore the automation stack <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="mt-5 grid gap-3 lg:grid-cols-3">
+          {[
+            { title: "HMI designer", href: "/hmi", icon: Gauge, text: "Drag controls onto a panel-sized canvas, bind them to live tags, and preview the operator screen." },
+            { title: "SCADA console", href: "/scada", icon: Radio, text: "Process mimic, alarms, trends, and tag diagnostics in one operations view." },
+            { title: "Hardware view", href: "/problems/tank-level-hysteresis", icon: Cpu, text: "Controller, I/O modules, field devices, and the exact scan where your logic diverges." },
+          ].map((item) => (
+            <Link key={item.title} href={item.href} className="group rounded-xl border border-line bg-panel p-5 transition hover:border-lineStrong">
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface">
+                  <item.icon className="h-4 w-4 text-accent" />
+                </span>
+                <ArrowRight className="h-4 w-4 text-faint transition group-hover:translate-x-0.5 group-hover:text-accent" />
+              </div>
+              <h3 className="mt-4 text-sm font-semibold text-ink">{item.title}</h3>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{item.text}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6">
         <div className="grid gap-3 lg:grid-cols-2">
           <Link
             href={`/challenges/${dailyChallenge.slug}`}
-            className="group relative overflow-hidden rounded-2xl border border-amber/25 bg-gradient-to-br from-amber/[0.09] via-panel to-panel p-6 transition hover:border-amber/40"
+            className="group relative overflow-hidden rounded-2xl border border-amber/30 bg-panel p-6 transition hover:border-amber/50"
           >
-            <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber/10 blur-3xl" />
             <div className="relative flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
@@ -409,9 +410,8 @@ export default function HomePage() {
 
           <Link
             href={`/challenges/${activeWeekly.slug}`}
-            className="group relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.08] via-panel to-panel p-6 transition hover:border-accent/40"
+            className="group relative overflow-hidden rounded-2xl border border-accent/30 bg-panel p-6 transition hover:border-accent/50"
           >
-            <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-accent/10 blur-3xl" />
             <div className="relative flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
@@ -477,7 +477,7 @@ export default function HomePage() {
               key={problem.slug}
               href={`/problems/${problem.slug}`}
               className={cn(
-                "group grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 transition hover:bg-white/[0.025] sm:grid-cols-[1fr_150px_110px_90px_30px]",
+                "group grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 transition hover:bg-surface sm:grid-cols-[1fr_150px_110px_90px_30px]",
                 index !== featured.length - 1 && "border-b border-line/60",
               )}
             >
@@ -499,7 +499,7 @@ export default function HomePage() {
               </div>
               <div className="hidden flex-wrap gap-1 sm:flex">
                 {problem.categories.slice(0, 2).map((category) => (
-                  <span key={category} className="rounded bg-white/[0.035] px-1.5 py-0.5 text-[8px] text-muted">
+                  <span key={category} className="rounded bg-surface px-1.5 py-0.5 text-[8px] text-muted">
                     {category}
                   </span>
                 ))}
@@ -509,7 +509,7 @@ export default function HomePage() {
               </div>
               <div className="hidden sm:block">
                 <div className="flex items-center gap-1.5">
-                  <div className="h-1 w-12 overflow-hidden rounded-full bg-white/[0.05]">
+                  <div className="h-1 w-12 overflow-hidden rounded-full bg-line/60">
                     <div className="h-full rounded-full bg-accent/50" style={{ width: `${problem.acceptance}%` }} />
                   </div>
                   <span className="font-mono text-[8.5px] text-faint">{problem.acceptance.toFixed(0)}%</span>
@@ -576,7 +576,7 @@ export default function HomePage() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <Badge tone="emerald">Study plan</Badge>
-                <span className="font-mono text-[8.5px] text-faint">8 live problems · expanding weekly</span>
+                <span className="font-mono text-[8.5px] text-faint">{problems.length} live problems · expanding weekly</span>
               </div>
               <h3 className="mt-2 text-lg font-semibold text-ink">Rungly 75</h3>
               <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted">
@@ -677,7 +677,7 @@ export default function HomePage() {
                   <Link
                     key={user.username}
                     href={`/profile/${user.username}`}
-                    className="flex items-center gap-3 py-2.5 transition hover:bg-white/[0.02]"
+                    className="flex items-center gap-3 py-2.5 transition hover:bg-surface"
                   >
                     <span className="w-4 text-right font-mono text-[9px] text-faint">{index + 1}</span>
                     <Avatar name={user.name} gradient={user.gradient} size="sm" />
@@ -697,8 +697,7 @@ export default function HomePage() {
               })}
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-xl border border-line bg-panel/60 p-5">
-            <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-violet/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-xl border border-line bg-panel p-5">
             <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-violet">From the community</p>
             <blockquote className="mt-3 text-sm font-medium leading-relaxed text-ink">
               “The waveform grader caught a one-scan overlap in my traffic light that I never would
@@ -730,9 +729,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-[1400px] px-4 pb-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.12] via-panel to-panel px-6 py-10 sm:px-10">
-          <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
-          <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-surface px-6 py-10 sm:px-10">
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent-bright">

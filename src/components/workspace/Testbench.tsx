@@ -19,6 +19,7 @@ import {
   Waves,
   XCircle,
   Zap,
+  Cpu,
 } from "lucide-react";
 import type { Problem } from "@/lib/data/problems";
 import type { CaseResult, TagDefinition, TestCase, TestRunResult } from "@/lib/plc/types";
@@ -26,9 +27,10 @@ import { cn, formatNumber } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Waveform, type WaveMarker, type WaveSignal } from "./Waveform";
-import { PlantVisualizer } from "./PlantVisualizer";
+import { HardwareOverview } from "./HardwareOverview";
+import type { LadderRung } from "@/lib/plc/types";
 
-export type TestbenchTab = "cases" | "results" | "waveform" | "plant" | "console";
+export type TestbenchTab = "cases" | "results" | "waveform" | "hardware" | "console";
 
 export interface ConsoleLog {
   id: string;
@@ -41,7 +43,7 @@ const TAB_ITEMS: { id: TestbenchTab; label: string; icon: React.ComponentType<{ 
   { id: "cases", label: "Testcases", icon: ListChecks },
   { id: "results", label: "Results", icon: CheckCircle2 },
   { id: "waveform", label: "Waveform", icon: Waves },
-  { id: "plant", label: "Plant", icon: MonitorPlay },
+  { id: "hardware", label: "Hardware", icon: Cpu },
   { id: "console", label: "Console", icon: Terminal },
 ];
 
@@ -52,9 +54,9 @@ function formatInputValue(value: boolean | number | undefined): string {
 }
 
 function signalColor(scope: TagDefinition["scope"], digital: boolean): string {
-  if (scope === "INPUT") return digital ? "#22D3EE" : "#67E8F9";
-  if (scope === "OUTPUT") return digital ? "#34D399" : "#6EE7B7";
-  return digital ? "#A78BFA" : "#C4B5FD";
+  if (scope === "INPUT") return digital ? "rgb(var(--cyan))" : "rgb(var(--cyan) / 0.7)";
+  if (scope === "OUTPUT") return digital ? "rgb(var(--accent))" : "rgb(var(--accent) / 0.7)";
+  return digital ? "rgb(var(--violet))" : "rgb(var(--violet) / 0.7)";
 }
 
 function buildSignals(tags: TagDefinition[], values: Record<string, boolean | number>): WaveSignal[] {
@@ -68,7 +70,7 @@ function buildSignals(tags: TagDefinition[], values: Record<string, boolean | nu
           name: `${tag.name}.DN`,
           label: `${tag.name}.DN`,
           kind: "digital",
-          color: "#A78BFA",
+          color: "rgb(var(--violet))",
         });
       }
       continue;
@@ -194,6 +196,8 @@ export function Testbench({
   samples,
   currentTimeMs,
   tags,
+  rungs,
+  rungStates,
   inputs,
   setInput,
   logs,
@@ -217,6 +221,8 @@ export function Testbench({
   samples: { timeMs: number; values: Record<string, boolean | number> }[];
   currentTimeMs: number;
   tags: TagDefinition[];
+  rungs: LadderRung[];
+  rungStates?: Record<string, boolean>;
   inputs: Record<string, boolean | number>;
   setInput: (name: string, value: boolean | number) => void;
   logs: ConsoleLog[];
@@ -745,12 +751,20 @@ export function Testbench({
           </div>
         ) : null}
 
-        {tab === "plant" ? (
+        {tab === "hardware" ? (
           <div className="h-full overflow-auto p-3 scrollbar-thin">
-            <PlantVisualizer kind={problem.plant} values={values} className="h-full min-h-[240px]" />
-            <p className="mt-2 text-center text-[9px] text-faint">
-              Plant is driven directly by your output tags during the sandbox run.
-            </p>
+            <HardwareOverview
+              problem={problem}
+              tags={tags}
+              values={{ ...inputs, ...values }}
+              rungs={rungs}
+              rungStates={rungStates}
+              result={result}
+              running={running}
+              scanIndex={scanIndex}
+              currentTimeMs={currentTimeMs}
+              selectedCaseId={selectedCaseId}
+            />
           </div>
         ) : null}
 
@@ -852,7 +866,7 @@ function CaseRow({
         <ChevronDown className={cn("h-3 w-3 text-faint transition", open && "rotate-180")} />
       </button>
       {open ? (
-        <div className="border-t border-line/40 bg-[#080c14] px-4 py-2">
+        <div className="border-t border-line/40 bg-surface px-4 py-2">
           {result.hidden ? (
             <p className="font-mono text-[9px] text-faint">
               Hidden details are not exposed. {result.passed ? "Case passed." : "Case failed."}

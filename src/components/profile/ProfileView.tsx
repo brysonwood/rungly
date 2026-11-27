@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Award,
@@ -20,19 +20,19 @@ import {
   Zap,
 } from "lucide-react";
 import type { ProfileData, Badge as ProfileBadge } from "@/lib/data/profile";
-import { currentUsername } from "@/lib/data/users";
+import { getRankedUsers, tierForRating, nextTier, users, type UserSummary } from "@/lib/data/users";
+import { useAccountStore, accountToUser } from "@/lib/store/account";
 import { getProblemBySlug, problems } from "@/lib/data/problems";
 import { useProgressStore } from "@/lib/store/progress";
 import { Avatar } from "@/components/site/Avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress, Ring } from "@/components/ui/progress";
 import { Heatmap } from "@/components/charts/Heatmap";
 import { RatingChart } from "@/components/charts/RatingChart";
 import { useToast } from "@/components/ui/toast";
 import { cn, formatDate, formatNumber, relativeTime } from "@/lib/utils";
-import { tierForRating, nextTier } from "@/lib/data/users";
 
 const badgeIcons = {
   zap: Zap,
@@ -67,10 +67,28 @@ function BadgeCard({ badge }: { badge: ProfileBadge }) {
 export function ProfileView({ profile }: { profile: ProfileData }) {
   const { toast } = useToast();
   const [following, setFollowing] = useState(false);
-  const user = profile.user;
+  const accounts = useAccountStore((state) => state.accounts);
+  const currentUsername = useAccountStore((state) => state.currentUsername);
+  const account = currentUsername ? accounts[currentUsername] : undefined;
+  const isMe = profile.user.username === currentUsername;
+  const user: UserSummary =
+    isMe && account
+      ? {
+          ...profile.user,
+          name: account.name,
+          headline: account.headline,
+          company: account.company,
+          country: account.country || profile.user.country,
+          gradient: account.gradient || profile.user.gradient,
+          bio: account.bio,
+          location: account.location,
+          website: account.website,
+          github: account.github,
+          linkedin: account.linkedin,
+        }
+      : profile.user;
   const tier = tierForRating(user.rating);
   const upcoming = nextTier(user.rating);
-  const isMe = user.username === currentUsername;
   const submissions = useProgressStore((state) => state.submissions);
   const solved = useProgressStore((state) => state.solved);
   const localSubmissions = isMe ? submissions : [];
@@ -84,8 +102,28 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
         scanUs: submission.scanUs,
       }))
     : profile.recentSubmissions;
-  const totalSolved = profile.difficultySolved.easy + profile.difficultySolved.medium + profile.difficultySolved.hard + profile.difficultySolved.expert;
-  const maxDifficulty = Math.max(1, totalSolved);
+  const localSolvedCount = Object.keys(solved).length;
+  const totalSolved = isMe && localSubmissions.length ? localSolvedCount : profile.difficultySolved.easy + profile.difficultySolved.medium + profile.difficultySolved.hard + profile.difficultySolved.expert;
+  const difficultySolved = useMemo(() => {
+    if (!isMe) return profile.difficultySolved;
+    return problems.reduce(
+      (counts, problem) => {
+        if (!solved[problem.slug]) return counts;
+        const key = problem.difficulty.toLowerCase() as keyof typeof counts;
+        if (key in counts) counts[key] += 1;
+        return counts;
+      },
+      { easy: 0, medium: 0, hard: 0, expert: 0 },
+    );
+  }, [isMe, profile.difficultySolved, solved]);
+  const leaderboard = useMemo(() => {
+    const dynamic = Object.values(accounts)
+      .filter((item) => !users.some((seed) => seed.username === item.username))
+      .map(accountToUser);
+    return [...getRankedUsers(), ...dynamic].sort((a, b) => b.rating - a.rating);
+  }, [accounts]);
+  const globalRank = Math.max(1, leaderboard.findIndex((item) => item.username === user.username) + 1);
+  const topPercent = Math.max(0.1, (globalRank / Math.max(1, leaderboard.length)) * 100);
   const portfolioSlugs = isMe
     ? Object.keys(solved).slice(0, 4)
     : ["seal-in-motor-starter", "conveyor-jam-recovery", "debounce-noisy-sensor"];
@@ -106,16 +144,14 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
   };
 
   return (
-    <div className="mx-auto max-w-[1300px] px-4 py-8 sm:px-6 lg:py-10">
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-elevated/80 via-panel to-panel">
-        <div className="absolute inset-x-0 top-0 h-28 bg-grid opacity-30" />
-        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative p-5 sm:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 lg:py-10">
+      <div className="rounded-xl border border-line bg-panel">
+        <div className="p-5 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <Avatar name={user.name} gradient={user.gradient} size="xl" className="ring-4 ring-bg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{user.name}</h1>
+                <h1 className="font-display text-4xl leading-none text-ink sm:text-5xl">{user.name}</h1>
                 <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[8px]", tier.chip)}>
                   {tier.name}
                 </span>
@@ -123,17 +159,35 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
               </div>
               <p className="mt-1 font-mono text-[10px] text-faint">@{user.username}</p>
               <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-muted">{user.headline}</p>
+              {user.bio && user.bio !== user.headline ? (
+                <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-muted">{user.bio}</p>
+              ) : null}
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] text-faint">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3 w-3" /> {user.country} {user.company}
+                  <MapPin className="h-3 w-3" /> {user.location || user.country} {user.company ? `· ${user.company}` : ""}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Globe2 className="h-3 w-3" /> rungly.io/{user.username}
+                  <Globe2 className="h-3 w-3" /> rungly.io/profile/{user.username}
                 </span>
                 <span>joined {formatDate(user.joined)}</span>
+                {user.website ? (
+                  <a href={user.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
+                    <Globe2 className="h-3 w-3" /> website
+                  </a>
+                ) : null}
+                {user.github ? (
+                  <a href={`https://github.com/${user.github}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
+                    <GitBranch className="h-3 w-3" /> github
+                  </a>
+                ) : null}
+                {user.linkedin ? (
+                  <a href={`https://linkedin.com/in/${user.linkedin}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
+                    <Linkedin className="h-3 w-3" /> linkedin
+                  </a>
+                ) : null}
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Button variant="outline" size="sm" onClick={share}>
                 <Copy className="h-3.5 w-3.5" /> Share
               </Button>
@@ -152,26 +206,33 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
                   <UserPlus className="h-3.5 w-3.5" /> {following ? "Following" : "Follow"}
                 </Button>
               ) : (
-                <Link href="/problems" className={cn("inline-flex h-8 items-center gap-1.5 rounded-md border border-accent/25 bg-accent/10 px-3 text-[11px] text-accent-bright hover:bg-accent/15")}>
-                  <Zap className="h-3 w-3" /> Keep solving
-                </Link>
+                <>
+                  <Link href="/account" className={cn("inline-flex h-8 items-center gap-1.5 rounded-md border border-line px-3 text-[11px] text-muted hover:border-lineStrong hover:text-ink")}>
+                    Edit profile
+                  </Link>
+                  <Link href="/problems" className={buttonStyles("primary", "sm")}>
+                    <Zap className="h-3 w-3" /> Keep solving
+                  </Link>
+                </>
               )}
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: "Rating", value: user.rating, hint: upcoming ? `${upcoming.min - user.rating} to ${upcoming.name}` : "top tier", icon: Trophy },
-              { label: "Solved", value: totalSolved, hint: `${profile.difficultySolved.hard + profile.difficultySolved.expert} hard+`, icon: CheckCircle2 },
+              { label: "Global rank", value: `#${globalRank}`, hint: `top ${topPercent.toFixed(1)}%`, icon: Target },
+              { label: "Solved", value: totalSolved, hint: `${difficultySolved.hard + difficultySolved.expert} hard+`, icon: CheckCircle2 },
+              { label: "Contests", value: profile.contests, hint: "rated events", icon: Award },
               { label: "Streak", value: `${user.streak}d`, hint: "daily scan", icon: Flame },
-              { label: "Contests", value: profile.contests, hint: `${profile.followers} followers`, icon: Award },
+              { label: "Followers", value: profile.followers, hint: `${profile.following} following`, icon: UserPlus },
             ].map((stat) => {
               const Icon = stat.icon;
               return (
-                <div key={stat.label} className="rounded-xl border border-line bg-surface/40 p-3">
+                <div key={stat.label} className="rounded-lg border border-line bg-surface/40 p-3">
                   <div className="flex items-center justify-between">
                     <p className="font-mono text-[8px] uppercase tracking-wider text-faint">{stat.label}</p>
-                    <Icon className="h-3.5 w-3.5 text-accent/60" />
+                    <Icon className="h-3.5 w-3.5 text-accent/70" />
                   </div>
                   <p className="mt-1 text-xl font-semibold text-ink">{stat.value}</p>
                   <p className="mt-0.5 font-mono text-[8px] text-faint">{stat.hint}</p>
@@ -212,10 +273,10 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
               </div>
               <div className="mt-3 space-y-1.5">
                 {[
-                  { label: "Easy", value: profile.difficultySolved.easy, color: "bg-accent", total: 2 },
-                  { label: "Medium", value: profile.difficultySolved.medium, color: "bg-amber", total: 3 },
-                  { label: "Hard", value: profile.difficultySolved.hard, color: "bg-rose", total: 2 },
-                  { label: "Expert", value: profile.difficultySolved.expert, color: "bg-violet", total: 1 },
+                  { label: "Easy", value: difficultySolved.easy, color: "bg-accent", total: 2 },
+                  { label: "Medium", value: difficultySolved.medium, color: "bg-amber", total: 3 },
+                  { label: "Hard", value: difficultySolved.hard, color: "bg-rose", total: 2 },
+                  { label: "Expert", value: difficultySolved.expert, color: "bg-violet", total: 1 },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center gap-2">
                     <span className="w-10 text-[9px] text-faint">{item.label}</span>
@@ -373,7 +434,7 @@ export function ProfileView({ profile }: { profile: ProfileData }) {
               Your profile is public and verifiable. Every accepted solution includes the logic,
               waveform, scan time, and tag footprint.
             </p>
-            <div className="mt-3 rounded-lg border border-line bg-[#080c14] p-2">
+            <div className="mt-3 rounded-lg border border-line bg-surface p-2">
               <p className="truncate font-mono text-[9px] text-accent-bright">rungly.io/profile/{user.username}</p>
             </div>
             <Button variant="secondary" size="sm" className="mt-2 w-full" onClick={share}>

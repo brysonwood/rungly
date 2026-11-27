@@ -206,6 +206,10 @@ const FOUNDER_SUBMISSIONS: RecentSubmission[] = [
 export function getProfile(username: string): ProfileData | undefined {
   const user = getUserByUsername(username);
   if (!user) return undefined;
+  return buildProfile(user);
+}
+
+export function buildProfile(user: UserSummary): ProfileData {
   const random = seeded(hashString(`${user.username}:profile`));
   const isFounder = user.username === "brysonwood";
   const totalSolved = isFounder ? 7 : user.solved;

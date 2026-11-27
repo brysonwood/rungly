@@ -1,42 +1,44 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        bg: "#070A11",
-        surface: "#0B1019",
-        panel: "#0E141F",
-        elevated: "#131B28",
-        line: "#1B2433",
-        lineStrong: "#2A3648",
-        ink: "#EAF0F8",
-        muted: "#8D9AAF",
-        faint: "#5D6B80",
+        bg: "rgb(var(--bg) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        panel: "rgb(var(--panel) / <alpha-value>)",
+        elevated: "rgb(var(--elevated) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        lineStrong: "rgb(var(--line-strong) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        faint: "rgb(var(--faint) / <alpha-value>)",
         accent: {
-          DEFAULT: "#10B981",
-          bright: "#34D399",
-          dim: "#0B7A5B",
-          soft: "#0B2B24",
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
+          bright: "rgb(var(--accent-bright) / <alpha-value>)",
+          dim: "rgb(var(--accent-dim) / <alpha-value>)",
+          soft: "rgb(var(--accent-soft) / <alpha-value>)",
         },
-        cyan: "#22D3EE",
-        amber: "#F5B544",
-        rose: "#FB7185",
-        violet: "#A78BFA",
+        cyan: "rgb(var(--cyan) / <alpha-value>)",
+        amber: "rgb(var(--amber) / <alpha-value>)",
+        rose: "rgb(var(--rose) / <alpha-value>)",
+        violet: "rgb(var(--violet) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],
       },
       boxShadow: {
-        glow: "0 0 0 1px rgba(16,185,129,.16), 0 18px 60px -24px rgba(16,185,129,.35)",
-        card: "0 1px 0 0 rgba(255,255,255,.03) inset, 0 24px 60px -36px rgba(0,0,0,.9)",
-        lift: "0 20px 50px -24px rgba(0,0,0,.85)",
+        glow: "0 0 0 1px rgb(var(--line) / 1)",
+        card: "0 1px 2px rgb(28 27 24 / 0.04), 0 1px 3px rgb(28 27 24 / 0.03)",
+        lift: "0 18px 44px -28px rgb(28 27 24 / 0.28)",
       },
       keyframes: {
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(14px)" },
+          "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in": {
@@ -45,9 +47,9 @@ const config: Config = {
         },
         "pulse-soft": {
           "0%, 100%": { opacity: "1" },
-          "50%": { opacity: ".45" },
+          "50%": { opacity: ".55" },
         },
-        "flow": {
+        flow: {
           "0%": { strokeDashoffset: "24" },
           "100%": { strokeDashoffset: "0" },
         },
@@ -57,7 +59,7 @@ const config: Config = {
         },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
+          "50%": { transform: "translateY(-4px)" },
         },
         marquee: {
           "0%": { transform: "translateX(0)" },
@@ -80,8 +82,8 @@ const config: Config = {
         },
       },
       animation: {
-        "fade-up": "fade-up .55s cubic-bezier(.2,.7,.2,1) both",
-        "fade-in": "fade-in .4s ease both",
+        "fade-up": "fade-up .4s cubic-bezier(.2,.7,.2,1) both",
+        "fade-in": "fade-in .3s ease both",
         "pulse-soft": "pulse-soft 2.4s ease-in-out infinite",
         flow: "flow 1s linear infinite",
         shimmer: "shimmer 1.6s ease-in-out infinite",

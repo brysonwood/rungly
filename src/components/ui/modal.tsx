@@ -20,7 +20,7 @@ export function Modal({
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }) {
   useEffect(() => {
     if (!open) return;
@@ -53,6 +53,7 @@ export function Modal({
           size === "sm" && "max-w-md",
           size === "md" && "max-w-xl",
           size === "lg" && "max-w-3xl",
+          size === "xl" && "max-w-6xl",
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
@@ -64,7 +65,7 @@ export function Modal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-5 py-4 scrollbar-thin">{children}</div>
+        <div className="max-h-[78vh] overflow-y-auto px-5 py-4 scrollbar-thin">{children}</div>
         {footer ? <div className="border-t border-line bg-surface/60 px-5 py-3">{footer}</div> : null}
       </div>
     </div>

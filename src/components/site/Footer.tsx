@@ -9,6 +9,7 @@ const columns = [
       { label: "Problem set", href: "/problems" },
       { label: "Learn", href: "/learn" },
       { label: "Scenario labs", href: "/scenarios" },
+      { label: "Automation", href: "/automation" },
       { label: "Challenges", href: "/challenges" },
     ],
   },
@@ -53,9 +54,12 @@ export function Footer() {
               The interactive training ground for controls and industrial automation engineers.
               Real scan cycles, real patterns, zero installs.
             </p>
-            <div className="mt-5 flex items-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
               <span className="rounded-md border border-line bg-panel px-2 py-1 font-mono text-[10px] text-muted">
                 Allen-Bradley Logix
+              </span>
+              <span className="rounded-md border border-line bg-panel px-2 py-1 font-mono text-[10px] text-muted">
+                AutomationDirect
               </span>
               <span className="rounded-md border border-line bg-panel px-2 py-1 font-mono text-[10px] text-faint">
                 Siemens S7 · soon

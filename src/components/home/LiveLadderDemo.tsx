@@ -101,9 +101,8 @@ export function LiveLadderDemo() {
 
   return (
     <div className="relative min-w-0">
-      <div className="pointer-events-none absolute -inset-6 rounded-[28px] bg-accent/[0.06] blur-3xl" />
-      <div className="relative min-w-0 overflow-hidden rounded-2xl border border-lineStrong bg-[#080c14] shadow-[0_40px_120px_-40px_rgba(0,0,0,.95)]">
-        <div className="flex items-center gap-2 border-b border-line bg-surface/80 px-3 py-2">
+      <div className="relative min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-lift">
+        <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-rose/70" />
             <span className="h-2 w-2 rounded-full bg-amber/70" />
@@ -137,7 +136,7 @@ export function LiveLadderDemo() {
           </span>
         </div>
 
-        <div className="overflow-x-auto bg-grid p-1.5 scrollbar-thin">
+        <div className="overflow-x-auto bg-bg p-1.5 scrollbar-thin">
           <LadderView
             rungs={rungs}
             tags={problem.tags}
@@ -163,7 +162,7 @@ export function LiveLadderDemo() {
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    value ? "bg-accent-bright shadow-[0_0_8px_rgba(52,211,153,.9)]" : "bg-faint/40",
+                    value ? "bg-accent-bright" : "bg-faint/40",
                   )}
                 />
                 <span className="truncate font-mono text-[8.5px] text-muted">{name}</span>
@@ -179,9 +178,9 @@ export function LiveLadderDemo() {
           <Waveform
             samples={samples}
             signals={[
-              { name: "Start_PB", kind: "digital", color: "#22D3EE" },
-              { name: "Stop_PB", kind: "digital", color: "#FB7185" },
-              { name: "Motor_Run", kind: "digital", color: "#34D399" },
+              { name: "Start_PB", kind: "digital", color: "rgb(var(--cyan))" },
+              { name: "Stop_PB", kind: "digital", color: "rgb(var(--rose))" },
+              { name: "Motor_Run", kind: "digital", color: "rgb(var(--accent))" },
             ]}
             durationMs={CYCLE}
             currentTimeMs={scanIndex * 10}

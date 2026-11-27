@@ -38,6 +38,7 @@ import { LadderEditor } from "@/components/ladder/LadderEditor";
 import { StructuredTextEditor } from "@/components/workspace/StructuredTextEditor";
 import { ProblemPane } from "@/components/workspace/ProblemPane";
 import { Testbench, type ConsoleLog, type TestbenchTab } from "@/components/workspace/Testbench";
+import { HardwareOverview } from "@/components/workspace/HardwareOverview";
 import { TagDrawer } from "@/components/workspace/TagDrawer";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +67,7 @@ export function Workspace({ problem }: { problem: Problem }) {
   const [resultMode, setResultMode] = useState<"visible" | "submit">("submit");
   const [grading, setGrading] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
+  const [hardwareOpen, setHardwareOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [logs, setLogs] = useState<ConsoleLog[]>([
     {
@@ -132,7 +134,7 @@ export function Workspace({ problem }: { problem: Problem }) {
 
   const program = useMemo<PLCProgram>(
     () => ({
-      dialect: "ALLEN_BRADLEY",
+      dialect: problem.controller?.includes("AutomationDirect") ? "AUTOMATION_DIRECT" : "ALLEN_BRADLEY",
       language,
       scanTimeMs: 10,
       tags,
@@ -375,11 +377,11 @@ export function Workspace({ problem }: { problem: Problem }) {
         style={{ gridTemplateColumns: `${split}% 1fr` }}
       >
         <div className="h-[64vh] min-h-0 min-w-0 border-b border-line lg:h-auto lg:border-b-0 lg:border-r">
-          <ProblemPane problem={problem} solved={solved} submissions={problemSubmissions} />
+          <ProblemPane problem={problem} solved={solved} submissions={problemSubmissions} onOpenHardware={() => setHardwareOpen(true)} />
         </div>
 
         <div className="flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden bg-bg p-2 lg:h-full">
-          <div className="flex min-h-[430px] min-w-0 flex-[1.15] flex-col overflow-hidden rounded-xl border border-line bg-[#090d15]">
+          <div className="flex min-h-[430px] min-w-0 flex-[1.15] flex-col overflow-hidden rounded-xl border border-line bg-panel">
             <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line bg-surface/60 px-2 py-1.5">
               <Segmented
                 size="sm"
@@ -393,8 +395,12 @@ export function Workspace({ problem }: { problem: Problem }) {
                   { value: "STRUCTURED_TEXT", label: "Structured Text" },
                 ]}
               />
-              <span className="hidden items-center gap-1 rounded-md border border-line bg-panel px-1.5 py-1 font-mono text-[8px] text-faint sm:flex">
-                <Cpu className="h-2.5 w-2.5" /> Allen-Bradley
+              <span
+                className="hidden items-center gap-1 rounded-md border border-line bg-panel px-1.5 py-1 font-mono text-[8px] text-faint sm:flex"
+                title={problem.controller ?? "Allen-Bradley CompactLogix 5380"}
+              >
+                <Cpu className="h-2.5 w-2.5" />
+                {problem.controller?.includes("AutomationDirect") ? "AutomationDirect" : "Allen-Bradley"}
               </span>
               {saved ? (
                 <span className="hidden items-center gap-1 font-mono text-[8px] text-accent-bright/80 sm:flex">
@@ -402,6 +408,16 @@ export function Workspace({ problem }: { problem: Problem }) {
                 </span>
               ) : null}
               <div className="ml-auto flex items-center gap-1">
+                <button
+                  onClick={() => {
+                    setTab("hardware");
+                    setHardwareOpen(true);
+                  }}
+                  className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-1.5 font-mono text-[8.5px] text-muted hover:border-lineStrong hover:text-ink"
+                  title="Hardware overview"
+                >
+                  <Cpu className="h-3 w-3" /> Hardware
+                </button>
                 <button
                   onClick={() => setTagsOpen(true)}
                   className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-1.5 font-mono text-[8.5px] text-muted hover:border-lineStrong hover:text-ink"
@@ -487,7 +503,7 @@ export function Workspace({ problem }: { problem: Problem }) {
                   canUndo={ladder.canUndo}
                   canRedo={ladder.canRedo}
                   onRun={toggleRun}
-                  className="h-full rounded-none border-0 bg-[#080c14]"
+                  className="h-full rounded-none border-0 bg-panel"
                 />
               ) : (
                 <StructuredTextEditor
@@ -520,6 +536,8 @@ export function Workspace({ problem }: { problem: Problem }) {
               samples={runtime.samples}
               currentTimeMs={runtime.timeMs}
               tags={runtime.tags}
+              rungs={ladder.rungs}
+              rungStates={runtime.trace?.rungStates}
               inputs={runtime.inputs}
               setInput={runtime.setInput}
               logs={logs}
@@ -555,6 +573,27 @@ export function Workspace({ problem }: { problem: Problem }) {
         onAddTag={handleAddTag}
         onRemoveTag={handleRemoveTag}
       />
+
+      <Modal
+        open={hardwareOpen}
+        onClose={() => setHardwareOpen(false)}
+        title="Hardware overview"
+        description={`${problem.controller ?? "Allen-Bradley CompactLogix 5380"} · live I/O, process mimic, and the first point of divergence.`}
+        size="xl"
+      >
+        <HardwareOverview
+          problem={problem}
+          tags={tags}
+          values={{ ...runtime.inputs, ...runtime.values }}
+          rungs={ladder.rungs}
+          rungStates={runtime.trace?.rungStates}
+          result={result}
+          running={runtime.running}
+          scanIndex={runtime.scanIndex}
+          currentTimeMs={runtime.timeMs}
+          selectedCaseId={selectedCaseId}
+        />
+      </Modal>
 
       <Modal
         open={restoreOpen}

@@ -11,12 +11,14 @@ import {
   Clock3,
   Code2,
   Copy,
+  Cpu,
   Eye,
   FileCode2,
   History,
   Lightbulb,
   Lock,
   MessageSquare,
+  Monitor,
   Sparkles,
   Trophy,
 } from "lucide-react";
@@ -50,10 +52,12 @@ export function ProblemPane({
   problem,
   solved,
   submissions,
+  onOpenHardware,
 }: {
   problem: Problem;
   solved: boolean;
   submissions: SubmissionRecord[];
+  onOpenHardware?: () => void;
 }) {
   const [tab, setTab] = useState<PaneTab>("description");
   const [revealedHints, setRevealedHints] = useState(0);
@@ -189,6 +193,28 @@ export function ProblemPane({
             </div>
 
             <Markdown>{problem.description}</Markdown>
+
+            <div className="mt-5 rounded-lg border border-line bg-surface/60 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-panel">
+                  <Cpu className="h-3.5 w-3.5 text-accent" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10.5px] font-semibold text-ink">{problem.controller ?? "Allen-Bradley CompactLogix 5380"}</p>
+                  <p className="mt-0.5 font-mono text-[8px] text-faint">
+                    {problem.tags.filter((tag) => tag.scope === "INPUT").length} inputs · {problem.tags.filter((tag) => tag.scope === "OUTPUT").length} outputs · {problem.plant === "NONE" ? "bench fixture" : `${problem.plant.toLowerCase()} plant`}
+                  </p>
+                </div>
+                {onOpenHardware ? (
+                  <button
+                    onClick={onOpenHardware}
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-panel px-2 text-[9px] text-muted transition hover:border-lineStrong hover:text-ink"
+                  >
+                    <Monitor className="h-3 w-3" /> View hardware
+                  </button>
+                ) : null}
+              </div>
+            </div>
 
             <div className="mt-6">
               <h2 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-ink">

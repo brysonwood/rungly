@@ -13,7 +13,8 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import { currentUsername, getRankedUsers, rankFor, TIERS, tierForRating, users } from "@/lib/data/users";
+import { getRankedUsers, rankFor, TIERS, tierForRating, users, type UserSummary } from "@/lib/data/users";
+import { useAccountStore, accountToUser } from "@/lib/store/account";
 import { Avatar } from "@/components/site/Avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -24,9 +25,18 @@ import { cn, formatNumber } from "@/lib/utils";
 export function Leaderboard() {
   const [range, setRange] = useState<"all" | "week">("all");
   const [query, setQuery] = useState("");
+  const accounts = useAccountStore((state) => state.accounts);
+  const currentUsername = useAccountStore((state) => state.currentUsername);
+
+  const allUsers = useMemo<UserSummary[]>(() => {
+    const dynamic = Object.values(accounts)
+      .filter((account) => !users.some((seed) => seed.username === account.username))
+      .map(accountToUser);
+    return [...users, ...dynamic];
+  }, [accounts]);
 
   const ranked = useMemo(() => {
-    const sorted = [...getRankedUsers()].sort((a, b) =>
+    const sorted = [...allUsers].sort((a, b) =>
       range === "week" ? b.weeklyDelta - a.weeklyDelta : b.rating - a.rating,
     );
     const q = query.trim().toLowerCase();
@@ -37,12 +47,12 @@ export function Leaderboard() {
         user.username.toLowerCase().includes(q) ||
         user.company.toLowerCase().includes(q),
     );
-  }, [range, query]);
+  }, [allUsers, range, query]);
 
-  const topThree = getRankedUsers().slice(0, 3);
-  const currentUser = users.find((user) => user.username === currentUsername)!;
-  const currentRank = rankFor(currentUsername);
-  const tier = tierForRating(currentUser.rating);
+  const topThree = [...allUsers].sort((a, b) => b.rating - a.rating).slice(0, 3);
+  const currentUser = allUsers.find((user) => user.username === currentUsername);
+  const currentRank = currentUser ? [...allUsers].sort((a, b) => b.rating - a.rating).findIndex((user) => user.username === currentUser.username) + 1 : 0;
+  const tier = currentUser ? tierForRating(currentUser.rating) : undefined;
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:py-10">
@@ -59,14 +69,20 @@ export function Leaderboard() {
             tag footprint break ties at the top of the board.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-panel/60 px-4 py-3">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-panel px-4 py-3">
           <Trophy className="h-5 w-5 text-amber" />
           <div>
             <p className="font-mono text-[8px] uppercase tracking-wider text-faint">Your rank</p>
-            <p className="mt-0.5 text-sm font-semibold text-ink">
-              #{currentRank}
-              <span className="ml-1 font-mono text-[9px] text-faint">({currentUser.rating})</span>
-            </p>
+            {currentUser ? (
+              <p className="mt-0.5 text-sm font-semibold text-ink">
+                #{currentRank}
+                <span className="ml-1 font-mono text-[9px] text-faint">({currentUser.rating})</span>
+              </p>
+            ) : (
+              <Link href="/login" className="mt-0.5 block text-sm font-semibold text-accent-bright hover:underline">
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -239,24 +255,26 @@ export function Leaderboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-mono text-[8px] uppercase tracking-wider text-faint">Your rating</p>
-                <p className="mt-1 text-2xl font-semibold text-ink">{currentUser.rating}</p>
+                <p className="mt-1 text-2xl font-semibold text-ink">{currentUser?.rating ?? "—"}</p>
               </div>
               <div className="text-right">
-                <Badge tone="emerald">{tier.name}</Badge>
-                <p className="mt-1 font-mono text-[8px] text-faint">#{currentRank} global</p>
+                <Badge tone="emerald">{tier?.name ?? "Sign in"}</Badge>
+                <p className="mt-1 font-mono text-[8px] text-faint">{currentUser ? `#${currentRank} global` : "no account"}</p>
               </div>
             </div>
-            <Progress value={87} className="mt-3" />
-            <p className="mt-1.5 font-mono text-[8px] text-faint">38 rating to Controls Engineer</p>
+            <Progress value={currentUser ? Math.min(100, ((currentUser.rating - (tier?.min ?? 0)) / Math.max(1, (tier?.max ?? 1500) - (tier?.min ?? 0))) * 100) : 0} className="mt-3" />
+            <p className="mt-1.5 font-mono text-[8px] text-faint">
+              {currentUser ? `${Math.max(0, (tier?.max ?? currentUser.rating) - currentUser.rating)} rating to next tier` : "sign in to track your rating"}
+            </p>
             <div className="mt-3 flex items-center justify-between rounded-lg border border-line bg-surface/40 px-2 py-1.5">
               <span className="text-[9px] text-faint">Weekly change</span>
-              <span className="font-mono text-[9px] text-accent-bright">+{currentUser.weeklyDelta}</span>
+              <span className="font-mono text-[9px] text-accent-bright">{currentUser ? `${currentUser.weeklyDelta >= 0 ? "+" : ""}${currentUser.weeklyDelta}` : "—"}</span>
             </div>
             <Link
-              href="/challenges"
+              href={currentUser ? "/challenges" : "/login"}
               className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-lg border border-accent/25 bg-accent/10 px-2 py-1.5 text-[10px] text-accent-bright hover:bg-accent/15"
             >
-              Enter a rated contest <ArrowUpRight className="h-3 w-3" />
+              {currentUser ? "Enter a rated contest" : "Sign in to compete"} <ArrowUpRight className="h-3 w-3" />
             </Link>
           </Card>
 

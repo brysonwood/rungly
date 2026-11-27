@@ -27,6 +27,7 @@ export interface Problem {
   solution: ProblemSolution;
   tests: TestCase[];
   plant: PlantKind;
+  controller?: string;
   acceptance: number;
   solves: number;
   scanBenchmarkUs: number;
@@ -195,6 +196,7 @@ Motor_Run := Start_PB AND NOT Stop_PB;`,
     },
   ],
   plant: "CONVEYOR",
+  controller: "Allen-Bradley Micro850",
   acceptance: 82.4,
   solves: 48213,
   scanBenchmarkUs: 11.8,
@@ -429,6 +431,7 @@ Jam_Alarm := Jam_Latched;`,
     },
   ],
   plant: "CONVEYOR",
+  controller: "Allen-Bradley CompactLogix 5380",
   acceptance: 57.2,
   solves: 18430,
   scanBenchmarkUs: 14.6,
@@ -589,6 +592,7 @@ Sensor_Stable := Debounce_Timer.DN;`,
     },
   ],
   plant: "CONVEYOR",
+  controller: "AutomationDirect Productivity2000",
   acceptance: 49.8,
   solves: 9420,
   scanBenchmarkUs: 12.1,
@@ -877,6 +881,7 @@ Yellow := Cycle_Time >= 5000;`,
     },
   ],
   plant: "TRAFFIC",
+  controller: "Allen-Bradley ControlLogix 5580",
   acceptance: 31.6,
   solves: 3880,
   scanBenchmarkUs: 19.2,
@@ -1071,6 +1076,7 @@ Drain_Pump := Tank_Level > 85;`,
     },
   ],
   plant: "TANK",
+  controller: "AutomationDirect Productivity3000",
   acceptance: 44.1,
   solves: 6120,
   scanBenchmarkUs: 13.4,
@@ -1229,6 +1235,7 @@ Scaled_Percent := (Raw_Input / 27648.0) * 100.0;`,
     },
   ],
   plant: "TANK",
+  controller: "Allen-Bradley CompactLogix 5380",
   acceptance: 67.9,
   solves: 21940,
   scanBenchmarkUs: 9.8,
@@ -1467,6 +1474,7 @@ END_CASE;`,
     },
   ],
   plant: "MIXER",
+  controller: "Siemens S7-1500",
   acceptance: 22.7,
   solves: 1840,
   scanBenchmarkUs: 24.9,
@@ -1709,13 +1717,49 @@ Motor_Output := Run_Cmd AND Sensor_A = Sensor_B AND NOT Safety_Fault;`,
     },
   ],
   plant: "NONE",
+  controller: "Allen-Bradley GuardLogix 5580",
   acceptance: 18.9,
   solves: 940,
   scanBenchmarkUs: 15.7,
   points: 80,
 };
 
-export const problems: Problem[] = [sealIn, jam, debounce, traffic, tank, scaling, mixer, estop];
+const directSealIn: Problem = {
+  ...sealIn,
+  slug: "productivity2000-seal-in",
+  title: "Productivity2000 Seal-In",
+  categories: ["AutomationDirect", "Bitwise & Relay Logic"],
+  industries: ["Packaging", "Material Handling", "Water / Wastewater"],
+  summary:
+    "Commission the canonical seal-in starter on an AutomationDirect Productivity2000 rack with DirectLOGIC-style X/Y addressing.",
+  controller: "AutomationDirect Productivity2000",
+  description: `## The brief
+
+A packaging conveyor needs a seal-in starter on a **Productivity2000** CPU. The field wiring is already landed:
+
+- \`Start_PB\` → **X0** (normally open pushbutton)
+- \`Stop_PB\` → **X1** (normally closed pushbutton, TRUE = pressed)
+- \`Motor_Run\` → **Y0** (motor starter coil)
+
+Build the same self-holding circuit you would write in Productivity Suite. The tag names stay readable in the editor; the hardware view shows the physical X/Y addresses.
+
+## Success criteria
+
+- \`Motor_Run\` energizes while \`Start_PB\` is held.
+- \`Motor_Run\` stays TRUE after \`Start_PB\` is released.
+- \`Motor_Run\` drops immediately when \`Stop_PB\` goes TRUE.
+- A stop button held before start prevents the motor from starting.
+
+## AutomationDirect notes
+
+Productivity and DirectLOGIC ladder both use the familiar XIC/XIO/OTE contacts. The important field difference is the address map: inputs and outputs are physical points, not Logix-style aliases. Always verify the terminal strip before you trust the drawing.`,
+  acceptance: 71.3,
+  solves: 1260,
+  points: 10,
+  daily: false,
+};
+
+export const problems: Problem[] = [sealIn, jam, debounce, traffic, tank, scaling, mixer, estop, directSealIn];
 
 export function getProblemBySlug(slug: string): Problem | undefined {
   return problems.find((problem) => problem.slug === slug);

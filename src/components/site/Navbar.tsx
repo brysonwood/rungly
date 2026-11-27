@@ -8,18 +8,21 @@ import {
   ChevronDown,
   Flame,
   Github,
+  LogOut,
   Menu,
   RotateCcw,
   Search,
+  Settings,
   User,
   X,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
+import { ThemeToggle } from "./ThemeToggle";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { useProgressStore } from "@/lib/store/progress";
-import { currentUsername, getUserByUsername } from "@/lib/data/users";
+import { useAccountStore, useCurrentAccount, accountToUser } from "@/lib/store/account";
 import { useMounted } from "@/lib/hooks/use-mounted";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
@@ -30,6 +33,7 @@ const navItems = [
   { href: "/scenarios", label: "Scenarios" },
   { href: "/challenges", label: "Challenges" },
   { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/automation", label: "Automation" },
   { href: "/discuss", label: "Discuss" },
 ];
 
@@ -42,8 +46,10 @@ export function Navbar() {
   const mounted = useMounted();
   const streak = useProgressStore((state) => state.streak);
   const resetProgress = useProgressStore((state) => state.resetProgress);
+  const account = useCurrentAccount();
+  const signOut = useAccountStore((state) => state.signOut);
   const { toast } = useToast();
-  const user = getUserByUsername(currentUsername)!;
+  const user = account ? accountToUser(account) : null;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -68,16 +74,16 @@ export function Navbar() {
       <header className="sticky top-0 z-50 border-b border-line/80 bg-bg/85 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
           <Logo />
-          <nav className="ml-4 hidden items-center gap-0.5 lg:flex">
+          <nav className="ml-2 hidden items-center gap-0.5 lg:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative rounded-md px-3 py-1.5 text-[13px] font-medium transition",
+                  "relative rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition",
                   isActive(item.href)
                     ? "text-ink"
-                    : "text-muted hover:bg-white/[0.04] hover:text-ink",
+                    : "text-muted hover:bg-surface hover:text-ink",
                 )}
               >
                 {item.label}
@@ -89,9 +95,10 @@ export function Navbar() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             <button
               onClick={() => window.dispatchEvent(new Event("rungly:command"))}
-              className="hidden h-8 items-center gap-2 rounded-lg border border-line bg-surface/80 px-2.5 text-[11px] text-faint transition hover:border-lineStrong hover:text-muted md:flex"
+              className="hidden h-8 items-center gap-2 rounded-lg border border-line bg-surface/80 px-2.5 text-[11px] text-faint transition hover:border-lineStrong hover:text-muted xl:flex"
             >
               <Search className="h-3.5 w-3.5" />
               <span>Search</span>
@@ -106,58 +113,79 @@ export function Navbar() {
               {mounted ? `${streak} day streak` : "Daily scan"}
             </Link>
 
-            <div className="relative" ref={menuRef}>
-              <button
-                onClick={() => setMenuOpen((value) => !value)}
-                className="flex items-center gap-1.5 rounded-full border border-line bg-surface p-0.5 pr-1.5 transition hover:border-lineStrong"
-                aria-label="Account menu"
-              >
-                <Avatar name={user.name} gradient={user.gradient} size="sm" />
-                <ChevronDown className={cn("h-3 w-3 text-faint transition", menuOpen && "rotate-180")} />
-              </button>
-              {menuOpen ? (
-                <div className="absolute right-0 top-11 w-60 overflow-hidden rounded-xl border border-lineStrong bg-panel shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] animate-fade-up">
-                  <div className="flex items-center gap-3 border-b border-line px-3.5 py-3">
-                    <Avatar name={user.name} gradient={user.gradient} size="md" />
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-ink">{user.name}</p>
-                      <p className="truncate font-mono text-[10px] text-faint">@{user.username}</p>
+            {user ? (
+              <div className="relative" ref={menuRef}>
+                <button
+                  onClick={() => setMenuOpen((value) => !value)}
+                  className="flex items-center gap-1.5 rounded-full border border-line bg-panel p-0.5 pr-1.5 transition hover:border-lineStrong"
+                  aria-label="Account menu"
+                >
+                  <Avatar name={user.name} gradient={user.gradient} size="sm" />
+                  <ChevronDown className={cn("h-3 w-3 text-faint transition", menuOpen && "rotate-180")} />
+                </button>
+                {menuOpen ? (
+                  <div className="absolute right-0 top-11 w-64 overflow-hidden rounded-xl border border-line bg-panel shadow-lift animate-fade-up">
+                    <div className="flex items-center gap-3 border-b border-line px-3.5 py-3">
+                      <Avatar name={user.name} gradient={user.gradient} size="md" />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-ink">{user.name}</p>
+                        <p className="truncate font-mono text-[10px] text-faint">@{user.username}</p>
+                      </div>
+                    </div>
+                    <div className="p-1.5">
+                      <Link href="/profile" className={menuItemClass}>
+                        <User className="h-3.5 w-3.5" /> Profile
+                      </Link>
+                      <Link href="/account" className={menuItemClass}>
+                        <Settings className="h-3.5 w-3.5" /> Account settings
+                      </Link>
+                      <Link href="/problems?bookmarked=1" className={menuItemClass}>
+                        <Bookmark className="h-3.5 w-3.5" /> Saved problems
+                      </Link>
+                      <a
+                        href="https://github.com/brysonwood/rungly"
+                        target="_blank"
+                        rel="noreferrer"
+                        className={menuItemClass}
+                      >
+                        <Github className="h-3.5 w-3.5" /> GitHub
+                      </a>
+                      <button
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setResetOpen(true);
+                        }}
+                        className={cn(menuItemClass, "w-full text-left text-rose/80 hover:text-rose")}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> Reset demo progress
+                      </button>
+                      <button
+                        onClick={() => {
+                          signOut();
+                          setMenuOpen(false);
+                          toast({ title: "Signed out", description: "Your progress stays in this browser.", tone: "info" });
+                        }}
+                        className={cn(menuItemClass, "w-full text-left")}
+                      >
+                        <LogOut className="h-3.5 w-3.5" /> Sign out
+                      </button>
+                    </div>
+                    <div className="border-t border-line bg-surface/60 px-3.5 py-2 text-[10px] text-faint">
+                      Local demo account · data stays in your browser
                     </div>
                   </div>
-                  <div className="p-1.5">
-                    <Link href="/profile" className={menuItemClass}>
-                      <User className="h-3.5 w-3.5" /> Profile
-                    </Link>
-                    <Link href="/profile#submissions" className={menuItemClass}>
-                      <Bookmark className="h-3.5 w-3.5" /> Submissions
-                    </Link>
-                    <Link href="/problems?bookmarked=1" className={menuItemClass}>
-                      <Bookmark className="h-3.5 w-3.5" /> Saved problems
-                    </Link>
-                    <a
-                      href="https://github.com/brysonwood"
-                      target="_blank"
-                      rel="noreferrer"
-                      className={menuItemClass}
-                    >
-                      <Github className="h-3.5 w-3.5" /> GitHub
-                    </a>
-                    <button
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setResetOpen(true);
-                      }}
-                      className={cn(menuItemClass, "w-full text-left text-rose/80 hover:text-rose")}
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" /> Reset demo progress
-                    </button>
-                  </div>
-                  <div className="border-t border-line bg-surface/60 px-3.5 py-2 text-[10px] text-faint">
-                    Local demo account · data stays in your browser
-                  </div>
-                </div>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Link href="/login" className="hidden h-8 items-center rounded-md px-2.5 text-[11px] font-medium text-muted transition hover:text-ink sm:flex">
+                  Sign in
+                </Link>
+                <Link href="/signup" className={cn(buttonStyles("primary", "sm"), "h-8")}>
+                  Get started
+                </Link>
+              </div>
+            )}
 
             <button
               onClick={() => setMobileOpen((value) => !value)}
@@ -187,14 +215,17 @@ export function Navbar() {
                   "rounded-lg px-3 py-2.5 text-sm",
                   isActive(item.href)
                     ? "bg-accent/10 text-accent-bright"
-                    : "text-muted hover:bg-white/5 hover:text-ink",
+                    : "text-muted hover:bg-surface hover:text-ink",
                 )}
               >
                 {item.label}
               </Link>
             ))}
-            <Link href="/profile" className="rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-white/5">
-              Profile
+            <Link href={user ? "/profile" : "/login"} className="rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-surface">
+              {user ? "Profile" : "Sign in"}
+            </Link>
+            <Link href={user ? "/account" : "/signup"} className="rounded-lg px-3 py-2.5 text-sm text-muted hover:bg-surface">
+              {user ? "Account settings" : "Create account"}
             </Link>
             <Link
               href="/challenges/daily-scan-relay"
@@ -232,7 +263,7 @@ export function Navbar() {
       >
         <p className="text-sm text-muted">
           This does not affect any server account. It only removes the local demo data for{" "}
-          <span className="text-ink">{user.name}</span>.
+          <span className="text-ink">{user?.name ?? "your account"}</span>.
         </p>
       </Modal>
     </>

@@ -1,4 +1,4 @@
-export type PLCDialect = "ALLEN_BRADLEY" | "SIEMENS" | "IEC_61131";
+export type PLCDialect = "ALLEN_BRADLEY" | "AUTOMATION_DIRECT" | "SIEMENS" | "IEC_61131";
 export type PLCLanguage = "LADDER" | "STRUCTURED_TEXT";
 export type PLCDataType =
   | "BOOL"
