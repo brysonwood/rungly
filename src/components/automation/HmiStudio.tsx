@@ -115,7 +115,24 @@ export function HmiStudio() {
       const saved = localStorage.getItem("rungly-hmi-screen");
       if (saved) {
         const parsed = JSON.parse(saved) as HmiWidget[];
-        if (Array.isArray(parsed) && parsed.length > 0) setWidgets(parsed);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const legacyColors: Record<string, string> = {
+            "#2f6f7e": "#6577B3",
+            "#8f73c9": "#8A72C0",
+            "#b33838": "#B45F78",
+            "#6b5b95": "#7C60B2",
+            "#78b7c4": "#8FA7E8",
+          };
+          setWidgets(
+            parsed.map((widget) => ({
+              ...widget,
+              color: legacyColors[widget.color.toLowerCase()] ?? widget.color,
+              ...(widget.kind === "tank" && !widget.script
+                ? { event: "OnPress" as const, script: 'SetTag("Fill_Valve", TRUE);\nLog("Fill command sent from tank faceplate");' }
+                : {}),
+            })),
+          );
+        }
       }
     } catch {
       /* ignore malformed local layouts */
@@ -380,7 +397,7 @@ export function HmiStudio() {
             onPointerUp={pointerUp}
             onPointerLeave={pointerUp}
             className={cn(
-              "relative mx-auto h-[540px] w-[900px] overflow-hidden rounded-lg border border-line bg-[#fbfaf7] bg-grid",
+              "relative mx-auto h-[540px] w-[900px] overflow-hidden rounded-lg border border-line bg-[#fbfaf7] grid-paper",
               !preview && "cursor-crosshair",
             )}
             onClick={() => !preview && setSelectedId("")}

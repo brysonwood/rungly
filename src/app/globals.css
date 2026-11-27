@@ -23,19 +23,19 @@
 }
 
 .dark {
-  --bg: 20 18 26;
-  --surface: 27 24 34;
-  --panel: 32 29 40;
-  --elevated: 39 35 48;
-  --line: 54 48 65;
-  --line-strong: 76 68 92;
-  --ink: 244 241 249;
-  --muted: 178 170 191;
-  --faint: 128 121 143;
-  --accent: 184 161 227;
-  --accent-bright: 205 188 240;
+  --bg: 23 22 20;
+  --surface: 30 29 26;
+  --panel: 35 34 31;
+  --elevated: 42 40 36;
+  --line: 56 53 47;
+  --line-strong: 78 74 65;
+  --ink: 245 242 234;
+  --muted: 176 170 157;
+  --faint: 128 122 109;
+  --accent: 154 126 194;
+  --accent-bright: 184 161 227;
   --accent-dim: 124 96 178;
-  --accent-soft: 48 40 62;
+  --accent-soft: 44 40 47;
   --cyan: 158 174 232;
   --amber: 212 167 181;
   --rose: 227 154 174;
@@ -222,7 +222,7 @@ body {
     -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
   }
 
-  .bg-grid {
+  .grid-paper {
     background-image:
       linear-gradient(rgb(var(--line) / 0.55) 1px, transparent 1px),
       linear-gradient(90deg, rgb(var(--line) / 0.55) 1px, transparent 1px);

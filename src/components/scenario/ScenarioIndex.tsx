@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 function ConveyorArt() {
   return (
     <svg viewBox="0 0 360 140" className="h-full w-full" aria-hidden="true">
-      <rect x="24" y="82" width="312" height="8" rx="4" fill="#2A2238" />
+      <rect x="24" y="82" width="312" height="8" rx="4" fill="#1B2636" />
       <rect x="32" y="90" width="296" height="14" rx="7" fill="#0F1824" stroke="#26364A" />
       <path d="M44 97h272" stroke="#8A72C0" strokeWidth="2" strokeDasharray="8 6" opacity="0.6" />
       {[60, 110, 160, 210, 260, 310].map((x) => (
@@ -42,7 +42,7 @@ function ConveyorArt() {
         <path d="M292 28h35l-6-16h-23z" fill="#B45F78" opacity="0.8" />
         <circle cx="309" cy="16" r="20" fill="#B45F78" opacity="0.08" />
       </g>
-      <rect x="42" y="22" width="62" height="20" rx="4" fill="#2A2238" stroke="#8A72C0" />
+      <rect x="42" y="22" width="62" height="20" rx="4" fill="#1B2636" stroke="#8A72C0" />
       <text x="73" y="35" textAnchor="middle" fontSize="8" fill="#B8A1E3" fontFamily="monospace">RUN</text>
     </svg>
   );
@@ -55,10 +55,10 @@ function TankArt() {
       <rect x="124" y="52" width="112" height="66" rx="5" fill="#6577B3" opacity="0.45" />
       <path d="M124 52q28-3 56 0t56 0" fill="none" stroke="#B9A4E8" strokeWidth="1.5" opacity="0.7" />
       <path d="M60 30h40v30" stroke="#2C3E54" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <rect x="86" y="18" width="28" height="18" rx="3" fill="#2A2238" stroke="#8A72C0" />
+      <rect x="86" y="18" width="28" height="18" rx="3" fill="#1B2636" stroke="#8A72C0" />
       <text x="100" y="30" textAnchor="middle" fontSize="7" fill="#B8A1E3" fontFamily="monospace">FV</text>
       <path d="M240 122v-20" stroke="#2C3E54" strokeWidth="7" />
-      <circle cx="240" cy="128" r="8" fill="#2A2238" stroke="#8A72C0" />
+      <circle cx="240" cy="128" r="8" fill="#1B2636" stroke="#8A72C0" />
       <text x="180" y="92" textAnchor="middle" fontSize="20" fill="#E6F7FF" fontFamily="monospace">50%</text>
       <text x="180" y="108" textAnchor="middle" fontSize="7" fill="#B8A1E3" fontFamily="monospace">LEVEL</text>
       {[0, 30, 70, 100].map((mark) => {
@@ -116,7 +116,7 @@ export function ScenarioIndex() {
               className="group relative overflow-hidden rounded-2xl border border-line bg-panel/60 transition hover:-translate-y-0.5 hover:border-lineStrong hover:shadow-lift"
             >
               <div className="relative h-44 overflow-hidden border-b border-line bg-[#080c14]">
-                <div className="absolute inset-0 bg-grid opacity-30" />
+                <div className="absolute inset-0 grid-paper opacity-30" />
                 <div className="absolute inset-0 p-4">
                   {scenario.plant === "CONVEYOR" ? <ConveyorArt /> : <TankArt />}
                 </div>

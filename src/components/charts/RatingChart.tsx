@@ -69,7 +69,7 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
         <path d={line} fill="none" stroke="url(#ratingStroke)" strokeWidth="2" strokeLinejoin="round" />
         {points.map((point, index) => (
           <g key={`${point.label}-${index}`}>
-            <circle cx={xFor(index)} cy={yFor(point.rating)} r="2.6" fill="#141020" stroke="#B8A1E3" strokeWidth="1.5" />
+            <circle cx={xFor(index)} cy={yFor(point.rating)} r="2.6" fill="#0B1119" stroke="#B8A1E3" strokeWidth="1.5" />
             {index === points.length - 1 ? (
               <text x={xFor(index) - 4} y={yFor(point.rating) - 8} fontSize="8" fontFamily="monospace" fill="#B8A1E3" textAnchor="end">
                 {point.rating}
