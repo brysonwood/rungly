@@ -77,9 +77,7 @@ export function ScenarioWorkspace({ scenario }: { scenario: Scenario }) {
   const [resultOpen, setResultOpen] = useState(false);
   const [score, setScore] = useState(0);
   const [lagging, setLagging] = useState(false);
-  const [logs, setLogs] = useState<ScenarioLog[]>([
-    { time: nowLabel(), level: "info", message: "Scenario lab ready. Read the brief, then run the guided test." },
-  ]);
+  const [logs, setLogs] = useState<ScenarioLog[]>([]);
   const objectiveState = useRef<Record<string, ObjectiveStatus>>(
     Object.fromEntries(scenario.objectives.map((objective) => [objective.id, "pending"])),
   );
@@ -108,6 +106,13 @@ export function ScenarioWorkspace({ scenario }: { scenario: Scenario }) {
   const addLog = useCallback((level: Tone, message: string) => {
     setLogs((current) => [...current.slice(-60), { time: nowLabel(), level, message }]);
   }, []);
+
+  const readyLogged = useRef(false);
+  useEffect(() => {
+    if (readyLogged.current) return;
+    readyLogged.current = true;
+    addLog("info", "Scenario lab ready. Read the brief, then run the guided test.");
+  }, [addLog]);
 
   const clearTimers = useCallback(() => {
     for (const timer of timers.current) window.clearTimeout(timer);
